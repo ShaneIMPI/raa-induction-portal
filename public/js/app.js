@@ -2,7 +2,7 @@ import { LANGS, COMPANY, QUIZ, DEFAULT_EVENTS, VIDEO, VIDEO_CREDITS, SITE, VOICE
 import { UI } from "./i18n.js";
 
 /* ------------------------------------------------------------------ state */
-const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: null, adminKey: null, videoMax: 0, videoDoneAt: null };
+const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: null, adminKey: null, videoMax: 0, videoDoneAt: null, voiceAuto: true };
 let events = [];
 let online = false;            // true when the Neon API answers
 const memRegister = [];        // offline test mode only
@@ -141,6 +141,13 @@ function vInduction() {
   else if (m.kind === "sign") renderSign(box);
   else if (m.kind === "video") renderVideo(box);
   else box.innerHTML = m.html() + `<label class="o" style="display:flex;gap:10px;margin-top:20px;font-weight:600;font-size:16px"><input type="checkbox" id="ack" style="width:22px;height:22px;flex:none"> ${t("ack")}</label>`;
+  const voA = $("voA");
+  if (voA) {
+    $("voAuto").onchange = e => { S.voiceAuto = e.target.checked; if (S.voiceAuto) voA.play().catch(() => { }); else voA.pause(); };
+    // Plays straight away when the page was opened by a tap (Next, Back, a step, the language list).
+    // Browsers block sound on a fresh page load with no tap; then the play button is there.
+    if (S.voiceAuto) voA.play().catch(() => { });
+  }
   app.querySelectorAll("#steps button").forEach(b => b.onclick = () => { S.step = +b.dataset.j; render(); });
   $("steps").querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
   $("back").onclick = () => { S.step = i - 1; render(); scrollTo(0, 0); };
@@ -162,7 +169,7 @@ function voiceSrc(k) {
 }
 function voiceBar(k) {
   const src = voiceSrc(k); if (!src) return "";
-  return `<div class="vo"><span>🔊 ${t("listen")}</span><audio controls preload="none" src="${src}"></audio></div>`;
+  return `<div class="vo"><span>🔊 ${t("listen")}</span><audio id="voA" controls preload="auto" src="${src}"></audio><label class="voauto"><input type="checkbox" id="voAuto"${S.voiceAuto ? " checked" : ""}> ${t("autoPlay")}</label></div>`;
 }
 
 const FIELDS = ["name", "employer", "role", "workstream", "area", "supervisor", "mobile", "accred"];
