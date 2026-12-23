@@ -18,9 +18,9 @@ export const SITE = { live: true };
 
 /* Induction video. Add a file per language when available (e.g. ar: "/induction-ar.mp4");
    languages without their own file fall back to English. */
-export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: 8 };
+export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "8½" };
 
-export const VIDEO_CREDITS = "Photos in the video (Wikimedia Commons): Ithra exterior by Ali Lajami (CC BY 2.0) · Ithra plaza by AhmadElq (CC BY-SA 4.0) · Ithra atrium by amanderson2 (CC BY 2.0) · Exhibition hall by Silverije (CC BY-SA 3.0) · Exit sign by HarJIT (CC BY 4.0). Photos cropped and captioned.";
+export const VIDEO_CREDITS = "Photo in the video (Wikimedia Commons): Ithra exterior by Ali Lajami (CC BY 2.0), cropped and captioned.";
 
 export const COMPANY = {
   name: "RA&A",
