@@ -3,7 +3,7 @@
 **Portal:** https://ra-a-site-induction-portal.vercel.app
 **Files in this handover:**
 
-- `induction.mp4`: the narrated induction video (about 8 min, 1920×1080, H.264/AAC, ~15 MB)
+- `induction.mp4`: the narrated induction video (about 8½ min, 1920×1080, H.264/AAC, ~25 MB)
 - `IKTVA Induction Portal QR.png`: QR code that opens `https://ra-a-site-induction-portal.vercel.app/#induction`
 
 The video follows the IMPI IKTVA Emergency Response Plan (Rev 5).
@@ -33,7 +33,7 @@ Place this at the top of the `#induction` section, before any quiz or sign-off:
     Your browser can't play this video.
   </video>
   <p id="videoStatus" style="font-size:14px;margin-top:8px">
-    Watch the whole video (about 8 minutes) before you continue. Turn your sound on.
+    Watch the whole video (about 8½ minutes) before you continue. Turn your sound on.
   </p>
 </div>
 ```
@@ -78,11 +78,11 @@ If the register stores records, also save `videoCompletedAt` (date and time) wit
 6. Who do RA&A staff report hazards and concerns to? → **Their supervisor or the RA&A Safety & Security Buddy.**
 7. What does an L4 Emergency alert mean? → **Follow event command instructions immediately, confirm headcount with your team lead, no re-entry until authorised.**
 
-## 5. Photo credits (required by the photo licences)
+## 5. Photo credit (required by the photo licence)
 
 Add this line under the video (the footer is fine):
 
-> Photos in the video (Wikimedia Commons): Ithra exterior by Ali Lajami (CC BY 2.0) · Ithra plaza by AhmadElq (CC BY-SA 4.0) · Ithra atrium by amanderson2 (CC BY 2.0) · Exhibition hall by Silverije (CC BY-SA 3.0) · Exit sign by HarJIT (CC BY 4.0). Photos cropped and captioned.
+> Photo in the video (Wikimedia Commons): Ithra exterior by Ali Lajami (CC BY 2.0), cropped and captioned.
 
 ## 6. QR code
 

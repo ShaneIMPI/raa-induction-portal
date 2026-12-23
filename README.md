@@ -68,7 +68,7 @@ Open the site link. The yellow bar should say **TEST BUILD**; if it says **Offli
 - **New event**: Admin → **Add event (copy of current)**, or add a new object to `DEFAULT_EVENTS` in `content.js`.
 
 ## Safety induction video
-- File: `public/induction.mp4` (about 8 min, 1080p, ~15 MB). It is served at `/induction.mp4`.
+- File: `public/induction.mp4` (about 8½ min, 1080p, ~25 MB). It is served at `/induction.mp4`.
 - It is step 2 of every induction. **Next stays locked until the video has been watched to the end**, and skipping ahead is blocked. Pausing, rewinding and faster playback are allowed.
 - The time the video finished is saved with each record (`video_completed_at`), shown on the worker's card and included in the CSV export. The server refuses a submission without it.
 - **Replacing the video** (e.g. when the venue-photo version arrives): upload the new file to `public/` on GitHub with the **same name** `induction.mp4` → Commit. Nothing else changes.
