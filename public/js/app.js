@@ -1,4 +1,4 @@
-import { LANGS, COMPANY, QUIZ, DEFAULT_EVENTS, VIDEO, VIDEO_CREDITS } from "./content.js";
+import { LANGS, COMPANY, QUIZ, DEFAULT_EVENTS, VIDEO, VIDEO_CREDITS, SITE } from "./content.js";
 import { UI } from "./i18n.js";
 
 /* ------------------------------------------------------------------ state */
@@ -44,6 +44,7 @@ function chrome() {
   const e = ev();
   $("bar").textContent = online ? t("testBar") : t("offlineBar");
   $("bar").className = "bar noprint" + (online ? "" : " off");
+  $("bar").hidden = online && SITE.live;
   $("hEvent").textContent = e ? `${tr(e.name)} — ${tr(e.venue)}, ${tr(e.city)}` : "";
   $("hSub").textContent = e ? `${t("sub")} · ${e.dates}` : t("sub");
   $("nHome").textContent = t("navHome"); $("nInd").textContent = t("navInd"); $("nCard").textContent = t("navCard"); $("nAdmin").textContent = t("navAdmin");

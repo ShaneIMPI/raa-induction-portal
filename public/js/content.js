@@ -13,6 +13,9 @@ export const LANGS = [
   { code: "hi", label: "हिन्दी", dir: "ltr" }
 ];
 
+/* Site mode. live: true hides the TEST BUILD banner. Set to false to show it again. */
+export const SITE = { live: true };
+
 /* Induction video. Add a file per language when available (e.g. ar: "/induction-ar.mp4");
    languages without their own file fall back to English. */
 export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: 8 };
@@ -272,7 +275,7 @@ export const DEFAULT_EVENTS = [
     city: ["Dammam", "الدمام", "दम्माम"],
     client: "Aramco",
     control: ["Aramco Event Control / Dhahran Expo Venue Incident Command", "غرفة تحكم أرامكو / قيادة الحوادث في معرض الظهران", "Aramco इवेंट कंट्रोल / धहरान एक्सपो वेन्यू इंसिडेंट कमांड"],
-    status: "Draft — awaiting client approval",
+    status: "Live",
     dates: "11–14 January 2027",
     periods: [
       [["On-site service", "فترة العمل في الموقع", "साइट पर सेवा अवधि"], "27 Dec 2026 – 20 Jan 2027"],
@@ -354,7 +357,7 @@ export const DEFAULT_EVENTS = [
     city: ["Dhahran", "الظهران", "धहरान"],
     client: "Aramco",
     control: ["Ithra venue operator and Aramco event command", "مشغّل مكان إثراء وقيادة فعالية أرامكو", "इथरा वेन्यू ऑपरेटर और Aramco इवेंट कमांड"],
-    status: "Draft — awaiting client approval",
+    status: "Live",
     dates: "11 January 2027",
     periods: [
       [["On-site service", "فترة العمل في الموقع", "साइट पर सेवा अवधि"], "2 Jan 2027 (from 18:00) – 11 Jan 2027"],
