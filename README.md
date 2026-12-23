@@ -91,7 +91,7 @@ Shown in red on the site:
 - Certified review of the Arabic and Hindi translations (safety content).
 - Assembly points AP1–AP5, RAP and CCP are **proposals** until approved by Aramco event command, Dhahran Expo and Saudi Civil Defence. Update when Floor Plan Rev J arrives.
 - Agree data handling with RA&A (the register holds names, mobiles and signatures; Saudi PDPL applies). Only people with the admin key can see the register.
-- RA&A to confirm ownership: per ERP Rev 5 §2, inductions are RA&A's responsibility; IMPI RMS is appointed for disaster management only.
+- RA&A to confirm ownership: per ERP Rev 5 §2, inductions are RA&A's responsibility; IMPI Secure International is appointed for disaster management only.
 
 ## Local testing (optional)
 ```

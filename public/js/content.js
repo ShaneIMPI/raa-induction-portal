@@ -20,6 +20,19 @@ export const SITE = { live: true };
    languages without their own file fall back to English. */
 export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "8½" };
 
+/* Voice-over per induction page: /audio/{lang}/{common|eventId}/{file}.mp3
+   Event pages (welcome, permits, evacuation) only play for the events listed here. */
+export const VOICE = {
+  langs: ["en", "ar", "hi"],
+  events: ["iktva27-forum", "iktva27-gala"],
+  pages: {
+    m_welcome: "event/03-welcome-scope", m_site: "common/04-site-rules", m_ppe: "common/05-ppe-heat-welfare",
+    m_permits: "event/06-permits-workstreams", m_report: "common/07-reporting-stop-work", m_alerts: "common/08-alert-levels",
+    m_escal: "common/09-escalation", m_emerg: "common/10-emergency-response", m_evac: "event/11-evacuation-plan",
+    m_contacts: "common/12-contacts-legal", m_quiz: "common/13-knowledge-check", m_sign: "common/14-declaration-sign"
+  }
+};
+
 export const VIDEO_CREDITS = "Photo in the video (Wikimedia Commons): Ithra exterior by Ali Lajami (CC BY 2.0), cropped and captioned.";
 
 export const COMPANY = {

@@ -55,7 +55,8 @@ export const UI = {
   videoDone: ["Video complete. You can now continue to the next sections, the questions and sign-off.", "اكتمل الفيديو. يمكنك الآن متابعة الأقسام التالية والأسئلة والتوقيع.", "वीडियो पूरा हुआ। अब आप अगले भागों, प्रश्नों और हस्ताक्षर पर जा सकते हैं।"],
   videoLocked: ["Please watch the whole video first.", "يرجى مشاهدة الفيديو كاملاً أولاً.", "कृपया पहले पूरा वीडियो देखें।"],
   videoLang: ["The video is in English.", "الفيديو باللغة الإنجليزية.", "वीडियो अंग्रेज़ी में है।"],
+  listen: ["Listen to this page", "استمع إلى هذه الصفحة", "यह पेज सुनें"],
   videoErr: ["Your browser can't play this video.", "لا يستطيع متصفحك تشغيل هذا الفيديو.", "आपका ब्राउज़र यह वीडियो नहीं चला सकता।"],
   videoAt: ["Video watched", "تمت مشاهدة الفيديو", "वीडियो देखा"],
-  footer: ["Portal developed by IMPI RMS (Pty) Ltd. Induction content and its delivery remain the responsibility of RA&A and its contractors.", "تم تطوير البوابة بواسطة IMPI RMS (Pty) Ltd. يبقى محتوى التعريف وتقديمه من مسؤولية RA&A ومقاوليها.", "पोर्टल IMPI RMS (Pty) Ltd द्वारा विकसित। इंडक्शन सामग्री और उसका संचालन RA&A और उसके ठेकेदारों की ज़िम्मेदारी है।"]
+  footer: ["Portal developed by IMPI Secure International. Induction content and its delivery remain the responsibility of RA&A and its contractors.", "تم تطوير البوابة بواسطة IMPI Secure International. يبقى محتوى التعريف وتقديمه من مسؤولية RA&A ومقاوليها.", "पोर्टल IMPI Secure International द्वारा विकसित। इंडक्शन सामग्री और उसका संचालन RA&A और उसके ठेकेदारों की ज़िम्मेदारी है।"]
 };

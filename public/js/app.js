@@ -1,4 +1,4 @@
-import { LANGS, COMPANY, QUIZ, DEFAULT_EVENTS, VIDEO, VIDEO_CREDITS, SITE } from "./content.js";
+import { LANGS, COMPANY, QUIZ, DEFAULT_EVENTS, VIDEO, VIDEO_CREDITS, SITE, VOICE } from "./content.js";
 import { UI } from "./i18n.js";
 
 /* ------------------------------------------------------------------ state */
@@ -133,7 +133,7 @@ function vInduction() {
   const pct = Math.round(i / (mods.length - 1) * 100);
   app.innerHTML = `<div class="prog"><i style="width:${pct}%"></i></div>
     <div class="steps" id="steps">${mods.map((x, j) => `<button data-j="${j}" class="${j === i ? "on" : j < S.step ? "done" : ""}" ${j > S.step ? "disabled" : ""}>${j + 1}. ${t(x.k)}</button>`).join("")}</div>
-    <div class="card mod" id="mod"></div>
+    ${voiceBar(m.k)}<div class="card mod" id="mod"></div>
     <div class="nav2"><button class="ghost" id="back" ${i === 0 ? "disabled" : ""}>${t("back")}</button><button class="red" id="next">${i === mods.length - 1 ? t("submit") : t("next")}</button></div>`;
   const box = $("mod");
   if (m.kind === "details") renderDetails(box);
@@ -152,6 +152,17 @@ function vInduction() {
     else if (!$("ack").checked) { msg(t("confirmTitle"), t("confirmMsg")); return; }
     S.step = i + 1; render(); scrollTo(0, 0);
   };
+}
+
+/* voice-over player for the current page, in the chosen language */
+function voiceSrc(k) {
+  const f = VOICE.pages[k]; if (!f || !VOICE.langs.includes(S.lang)) return null;
+  if (f.startsWith("event/")) return VOICE.events.includes(S.ev) ? `/audio/${S.lang}/${S.ev}/${f.slice(6)}.mp3` : null;
+  return `/audio/${S.lang}/${f}.mp3`;
+}
+function voiceBar(k) {
+  const src = voiceSrc(k); if (!src) return "";
+  return `<div class="vo"><span>🔊 ${t("listen")}</span><audio controls preload="none" src="${src}"></audio></div>`;
 }
 
 const FIELDS = ["name", "employer", "role", "workstream", "area", "supervisor", "mobile", "accred"];
@@ -387,6 +398,7 @@ function editEvent(e, isNew) {
 /* ----------------------------------------------------------------- router */
 const V = { home: vHome, induction: vInduction, card: vCard, admin: vAdmin };
 function render() {
+  document.querySelectorAll("audio").forEach(a => a.pause());
   const v = V[location.hash.slice(1)] ? location.hash.slice(1) : "home";
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   V[v]();
