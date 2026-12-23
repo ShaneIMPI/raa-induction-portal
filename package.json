@@ -1,0 +1,14 @@
+{
+  "name": "raa-induction-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RA&A staff and contractor site induction portal (IKTVA 2027) — static front-end with Vercel functions on Neon Postgres.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}

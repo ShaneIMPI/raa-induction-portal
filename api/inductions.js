@@ -1,0 +1,59 @@
+// POST   /api/inductions               -> submit a completed induction (public)
+// GET    /api/inductions?event=ID      -> register for an event, no signatures (admin)
+// GET    /api/inductions?id=RECORD     -> one record with signature (admin)
+// DELETE /api/inductions?id=RECORD     -> delete one record (admin)
+import { sql, ensureSchema, isAdmin, send, fail, clean } from "./_lib.js";
+
+const LANGS = new Set(["en", "ar", "hi"]);
+
+export default async function handler(req, res) {
+  try {
+    await ensureSchema();
+
+    if (req.method === "POST") {
+      const b = req.body || {};
+      const rec = {
+        event_id: clean(b.event_id, 80), name: clean(b.name), employer: clean(b.employer), role: clean(b.role),
+        workstream: clean(b.workstream), work_area: clean(b.work_area, 160), language: LANGS.has(b.language) ? b.language : "en",
+        supervisor: clean(b.supervisor), mobile: clean(b.mobile, 40), accred: clean(b.accred, 60),
+        score: Math.max(0, Math.min(100, parseInt(b.score, 10) || 0))
+      };
+      const vAt = b.video_completed_at && !isNaN(Date.parse(b.video_completed_at)) ? new Date(b.video_completed_at).toISOString() : null;
+      if (!vAt) return send(res, 400, { error: "Induction video not completed" });
+      const sig = typeof b.signature === "string" && b.signature.startsWith("data:image/png;base64,") && b.signature.length < 400000 ? b.signature : null;
+      if (!rec.event_id || !rec.name || !rec.employer || !rec.role || !rec.supervisor || !rec.mobile) return send(res, 400, { error: "Missing required fields" });
+      if (!sig) return send(res, 400, { error: "Signature required" });
+      if (rec.score < 80) return send(res, 400, { error: "Pass mark not reached" });
+      const [ev] = await sql`SELECT data->>'short' AS short FROM events WHERE id = ${rec.event_id} AND active`;
+      if (!ev) return send(res, 400, { error: "Unknown event" });
+
+      const [{ n }] = await sql`SELECT nextval('induction_seq')::int AS n`;
+      const d = new Date();
+      const ymd = `${String(d.getUTCFullYear()).slice(2)}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+      const id = `IND-${(ev.short || "EVT").toUpperCase()}-${ymd}-${String(n).padStart(4, "0")}`;
+      const [row] = await sql`INSERT INTO inductions (id, event_id, name, employer, role, workstream, work_area, language, supervisor, mobile, accred, score, signature, user_agent, video_completed_at)
+        VALUES (${id}, ${rec.event_id}, ${rec.name}, ${rec.employer}, ${rec.role}, ${rec.workstream}, ${rec.work_area}, ${rec.language}, ${rec.supervisor}, ${rec.mobile}, ${rec.accred}, ${rec.score}, ${sig}, ${clean(req.headers["user-agent"], 200)}, ${vAt})
+        RETURNING id, event_id, name, employer, role, workstream, work_area, language, score, created_at, video_completed_at`;
+      return send(res, 201, { record: row });
+    }
+
+    if (!isAdmin(req)) return send(res, 401, { error: "Admin key required" });
+
+    if (req.method === "GET") {
+      if (req.query.id) {
+        const [row] = await sql`SELECT * FROM inductions WHERE id = ${String(req.query.id)}`;
+        return row ? send(res, 200, { record: row }) : send(res, 404, { error: "Not found" });
+      }
+      const limit = Math.min(5000, parseInt(req.query.limit, 10) || 5000);
+      const rows = await sql`SELECT id, event_id, name, employer, role, workstream, work_area, language, supervisor, mobile, accred, score, created_at, video_completed_at
+                             FROM inductions WHERE event_id = ${String(req.query.event || "")} ORDER BY created_at DESC LIMIT ${limit}`;
+      return send(res, 200, { records: rows });
+    }
+
+    if (req.method === "DELETE") {
+      await sql`DELETE FROM inductions WHERE id = ${String(req.query.id || "")}`;
+      return send(res, 200, { ok: true });
+    }
+    send(res, 405, { error: "Method not allowed" });
+  } catch (err) { fail(res, err); }
+}

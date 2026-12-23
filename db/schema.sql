@@ -1,0 +1,37 @@
+-- Reference only: the API creates these automatically on first use (api/_lib.js).
+-- You can also paste this into the Neon SQL Editor.
+
+CREATE TABLE IF NOT EXISTS events (
+  id          text PRIMARY KEY,
+  sort        int NOT NULL DEFAULT 99,
+  active      boolean NOT NULL DEFAULT true,
+  data        jsonb NOT NULL,           -- full event content, incl. Arabic and Hindi text
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE SEQUENCE IF NOT EXISTS induction_seq;
+
+CREATE TABLE IF NOT EXISTS inductions (
+  id          text PRIMARY KEY,          -- e.g. IND-IKTVA27-FORUM-261223-0001
+  event_id    text NOT NULL,
+  name        text NOT NULL,
+  employer    text NOT NULL,
+  role        text NOT NULL,
+  workstream  text,
+  work_area   text,
+  language    text,                      -- en | ar | hi
+  supervisor  text,
+  mobile      text,
+  accred      text,
+  score       int NOT NULL,
+  signature   text,                      -- PNG data URL
+  user_agent  text,
+  video_completed_at timestamptz,          -- when the induction video was watched to the end
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created_at DESC);
+
+-- Useful queries
+-- SELECT event_id, count(*) FROM inductions GROUP BY 1;
+-- SELECT id, name, employer, created_at FROM inductions WHERE event_id = 'iktva27-forum' ORDER BY created_at DESC;
