@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13306f"/><stop offset="1" stop-color="#0a1a40"/>
+    </linearGradient>
+    <clipPath id="sq"><rect width="1024" height="1024"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <!-- header stripes, bottom-right corner -->
+    <g transform="translate(1024 1024) rotate(-15)">
+      <rect x="-250" y="-215" width="520" height="70" fill="#d7262c"/>
+      <rect x="-250" y="-125" width="520" height="52" fill="#2457d6"/>
+    </g>
+    <!-- top yellow rule -->
+    <rect x="312" y="258" width="400" height="14" rx="7" fill="#f5c400"/>
+    <!-- wordmark -->
+    <text x="512" y="535" text-anchor="middle" font-family="Inter" font-weight="900" font-size="250" letter-spacing="-8" fill="#ffffff">RA<tspan fill="#ff3b41">&amp;</tspan>A</text>
+    <!-- subtitle -->
+    <text x="512" y="658" text-anchor="middle" font-family="Inter" font-weight="700" font-size="66" letter-spacing="14" fill="#ffffff">INDUCTION</text>
+  </g>
+</svg>
