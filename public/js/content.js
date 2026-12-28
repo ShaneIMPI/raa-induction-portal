@@ -18,7 +18,7 @@ export const SITE = { live: true };
 
 /* Induction video. Add a file per language when available (e.g. ar: "/induction-ar.mp4");
    languages without their own file fall back to English. */
-export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "8½" };
+export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "9" };
 
 /* Voice-over per induction page: /audio/{lang}/{common|eventId}/{file}.mp3
    Event pages (welcome, permits, evacuation) only play for the events listed here. */
@@ -326,16 +326,21 @@ export const QUIZ = [
     ["The RA&A Safety and Security Officer", "مسؤول السلامة والأمن في RA&A", "RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर"],
     ["Aramco security", "أمن أرامكو", "अरामको सिक्योरिटी"],
     ["Each worker decides for themselves", "كل عامل يقرر بنفسه", "हर कर्मचारी खुद तय करता है"]], 1],
-  [["You see an unattended bag near a hall exit. What do you do?", "رأيت حقيبة متروكة قرب مخرج إحدى القاعات. ماذا تفعل؟", "आपको हॉल के एक्ज़िट के पास एक लावारिस बैग दिखता है। आप क्या करेंगे?"],
-   [["Pick it up and take it to security", "تحملها وتأخذها إلى الأمن", "उसे उठाकर सिक्योरिटी के पास ले जाएं"],
-    ["Open it to find the owner", "تفتحها لمعرفة صاحبها", "मालिक का पता लगाने के लिए उसे खोलें"],
-    ["Don't touch it, keep people away and report its exact location", "لا تلمسها، أبعِد الناس عنها، وأبلغ عن موقعها الدقيق", "उसे न छुएं, लोगों को दूर रखें और उसकी सही जगह की सूचना दें"],
-    ["Leave it, because someone will collect it", "تتركها لأن أحداً سيأتي لأخذها", "छोड़ दें, कोई न कोई उसे ले जाएगा"]], 2],
+  [["What does an L4 – Emergency alert mean?", "ماذا يعني تنبيه L4 – طوارئ؟", "L4 – आपातकाल अलर्ट का क्या मतलब है?"],
+   [["Carry on working and watch for updates", "واصل العمل وتابع التحديثات", "काम जारी रखें और अपडेट देखते रहें"],
+    ["Follow event command at once; supervisors account for their team; no re-entry until authorised", "اتبع قيادة الفعالية فوراً؛ يتأكد المشرفون من فرقهم؛ لا عودة حتى يُسمح بذلك", "तुरंत इवेंट कमांड का पालन करें; सुपरवाइज़र अपनी टीम की गिनती करें; अनुमति मिलने तक वापस न जाएं"],
+    ["Finish your task first, then decide what to do", "أنهِ مهمتك أولاً ثم قرّر ما تفعل", "पहले अपना काम पूरा करें, फिर तय करें कि क्या करना है"],
+    ["Go back for your belongings, then leave", "عُد لأخذ أغراضك ثم غادر", "अपना सामान लेने वापस जाएं, फिर निकलें"]], 1],
   [["A colleague asks you to post the site floor plan in a large WhatsApp group. What do you do?", "طلب منك زميل نشر مخطط الموقع في مجموعة واتساب كبيرة. ماذا تفعل؟", "एक साथी आपसे साइट का फ़्लोर प्लान एक बड़े WhatsApp ग्रुप में डालने को कहता है। आप क्या करेंगे?"],
    [["Post it, because it helps everyone find their way", "تنشره لأنه يساعد الجميع على معرفة الطريق", "डाल दें, इससे सबको रास्ता मिलेगा"],
     ["Don't share it. Floor plans and security details are restricted", "لا تشاركه، فالمخططات والتفاصيل الأمنية مقيّدة", "साझा न करें। फ़्लोर प्लान और सुरक्षा विवरण प्रतिबंधित हैं"],
     ["Send a photo of it instead", "ترسل صورة له بدلاً من ذلك", "इसकी बजाय उसकी फ़ोटो भेज दें"],
-    ["Post it on social media instead", "تنشره على وسائل التواصل الاجتماعي بدلاً من ذلك", "इसकी बजाय सोशल मीडिया पर डाल दें"]], 1]
+    ["Post it on social media instead", "تنشره على وسائل التواصل الاجتماعي بدلاً من ذلك", "इसकी बजाय सोशल मीडिया पर डाल दें"]], 1],
+  [["There is an attacker and no safe way out. What do you do?", "هناك مهاجم ولا يوجد طريق آمن للخروج. ماذا تفعل؟", "एक हमलावर है और निकलने का कोई सुरक्षित रास्ता नहीं है। आप क्या करेंगे?"],
+   [["Run past the attacker to the nearest exit", "اركض متجاوزاً المهاجم إلى أقرب مخرج", "हमलावर के पास से भागकर नज़दीकी निकास तक जाएं"],
+    ["Film the attacker on your phone as evidence", "صوّر المهاجم بهاتفك كدليل", "सबूत के लिए फ़ोन से हमलावर का वीडियो बनाएं"],
+    ["Shout to your colleagues to warn them", "نادِ زملاءك بصوت عالٍ لتحذيرهم", "साथियों को ज़ोर से आवाज़ देकर चेतावनी दें"],
+    ["Lock or block the door, silence your phone, stay out of sight and call 911 when safe", "أغلق الباب أو اسدّه، واجعل هاتفك صامتاً، وابقَ بعيداً عن الأنظار، واتصل بـ 911 عندما يكون ذلك آمناً", "दरवाज़ा बंद करें या रोकें, फ़ोन साइलेंट करें, नज़र से छिपे रहें और सुरक्षित होने पर 911 पर कॉल करें"]], 3]
 ];
 
 /* ------------------------------- EVENTS ---------------------------------- */

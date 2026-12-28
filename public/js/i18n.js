@@ -8,7 +8,7 @@ export const UI = {
   language: ["Language", "اللغة", "भाषा"], event: ["Event", "الفعالية", "इवेंट"],
   chooseEvent: ["Choose your event", "اختر فعاليتك", "अपना इवेंट चुनें"],
   homeTitle: ["Emergency Protocol Induction", "التعريف ببروتوكولات الطوارئ", "इमरजेंसी प्रोटोकॉल इंडक्शन"],
-  homeIntro: ["Complete this before your first shift. It takes about 15 minutes: short modules, a knowledge check (pass mark {p}%) and your signed declaration.", "أكمل هذا قبل مناوبتك الأولى. يستغرق حوالي 15 دقيقة: وحدات قصيرة، واختبار معرفة (درجة النجاح {p}%)، وإقرارك الموقّع.", "पहली शिफ़्ट से पहले इसे पूरा करें। लगभग 15 मिनट लगते हैं: छोटे मॉड्यूल, ज्ञान जांच (पास अंक {p}%) और आपकी हस्ताक्षरित घोषणा।"],
+  homeIntro: ["Complete this before your first shift. It takes about 30 minutes: short modules, a knowledge check (pass mark {p}%) and your signed declaration.", "أكمل هذا قبل مناوبتك الأولى. يستغرق حوالي 30 دقيقة: وحدات قصيرة، واختبار معرفة (درجة النجاح {p}%)، وإقرارك الموقّع.", "पहली शिफ़्ट से पहले इसे पूरा करें। लगभग 30 मिनट लगते हैं: छोटे मॉड्यूल, ज्ञान जांच (पास अंक {p}%) और आपकी हस्ताक्षरित घोषणा।"],
   start: ["Start induction", "ابدأ التعريف", "इंडक्शन शुरू करें"], cont: ["Continue induction", "تابع التعريف", "इंडक्शन जारी रखें"], viewCard: ["View my card", "عرض بطاقتي", "मेरा कार्ड देखें"],
   noAccess: ["No induction, no access. People who have not been inducted are refused entry.", "لا دخول بدون التعريف. يُمنع دخول من لم يُكمل التعريف.", "इंडक्शन नहीं, तो प्रवेश नहीं।"],
   venue: ["Venue", "المكان", "वेन्यू"], dates: ["Event dates", "تواريخ الفعالية", "इवेंट की तारीखें"], status: ["Status", "الحالة", "स्थिति"], client: ["Client", "العميل", "क्लाइंट"], command: ["Event command", "قيادة الفعالية", "इवेंट कमांड"],

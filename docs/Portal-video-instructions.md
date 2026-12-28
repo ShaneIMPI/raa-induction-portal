@@ -3,10 +3,10 @@
 **Portal:** https://ra-a-site-induction-portal.vercel.app
 **Files in this handover:**
 
-- `induction.mp4`: the narrated induction video (about 8½ min, 1920×1080, H.264/AAC, ~25 MB)
+- `induction.mp4`: the narrated induction video (about 9 min, 1920×1080, H.264/AAC, ~28 MB)
 - `IKTVA Induction Portal QR.png`: QR code that opens `https://ra-a-site-induction-portal.vercel.app/#induction`
 
-The video follows the IMPI IKTVA Emergency Response Plan (Rev 5).
+The video follows the IMPI IKTVA Emergency Response Plan (Rev 6) and the IKTVA27 Hazard and Risk Assessment (Rev 0).
 
 ---
 
@@ -33,7 +33,7 @@ Place this at the top of the `#induction` section, before any quiz or sign-off:
     Your browser can't play this video.
   </video>
   <p id="videoStatus" style="font-size:14px;margin-top:8px">
-    Watch the whole video (about 8½ minutes) before you continue. Turn your sound on.
+    Watch the whole video (about 9 minutes) before you continue. Turn your sound on.
   </p>
 </div>
 ```
@@ -42,7 +42,7 @@ Place this at the top of the `#induction` section, before any quiz or sign-off:
 
 ## 3. Recommended: unlock sign-off only after the video is watched
 
-The plan requires understanding to be checked and the induction recorded (sections 14.1 and 16.1), so people shouldn't be able to sign before watching. Give the sign-off or quiz button the id `signOffButton` (or change the id in the script), then add:
+The plan requires understanding to be checked and the induction recorded (Rev 6 sections 14.1 and 16; risk R27), so people shouldn't be able to sign before watching. Give the sign-off or quiz button the id `signOffButton` (or change the id in the script), then add:
 
 ```html
 <script>
@@ -73,10 +73,12 @@ If the register stores records, also save `videoCompletedAt` (date and time) wit
 1. A missile or drone alert sounds while you are in a hall. What do you do? → **Go to the nearest internal protected area. Do not go outside.**
 2. When can you leave shelter? → **Only when event command or Civil Defence says it is clear.**
 3. You see a metal fragment after an alert. What do you do? → **Don't touch, move or film it. Move away and report it.**
-4. Which assembly point do staff and contractors use? → **Assembly Point A.**
-5. What is the emergency number in the Eastern Province? → **911.**
+4. Where do you go when your area is evacuated? → **The assembly point for your area (AP1 to AP5), as shown on the site maps and confirmed by your supervisor.**
+5. What is the emergency number in the Eastern Province? → **911.** (Ambulance 997, Civil Defence 998, Police 999, Traffic accidents 993.)
 6. Who do RA&A staff report hazards and concerns to? → **Their supervisor or the RA&A Safety & Security Buddy.**
-7. What does an L4 Emergency alert mean? → **Follow event command instructions immediately, confirm headcount with your team lead, no re-entry until authorised.**
+7. What does an L4 Emergency alert mean? → **Follow event command instructions immediately; supervisors account for their team; no re-entry until authorised.**
+8. Is the Industrial Core tent a safe place to shelter during an air alert? → **No. Move into hall H3 or H5 through the tunnels, or the nearest solid hall.**
+9. What do you do if there is an attacker and no safe way out? → **Lock or block the door, silence your phone, stay out of sight, and call 911 when safe.**
 
 ## 5. Photo credit (required by the photo licence)
 
