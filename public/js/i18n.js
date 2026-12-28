@@ -73,6 +73,8 @@ export const UI = {
   m_video: ["Safety video", "فيديو السلامة", "सुरक्षा वीडियो"],
   videoIntro: ["Watch the whole video (about {m} minutes) before you continue. Turn your sound on.", "شاهد الفيديو كاملاً (حوالي {m} دقائق) قبل المتابعة. شغّل الصوت.", "आगे बढ़ने से पहले पूरा वीडियो (लगभग {m} मिनट) देखें। आवाज़ चालू करें।"],
   videoDone: ["Video complete. You can now continue to the next sections, the questions and sign-off.", "اكتمل الفيديو. يمكنك الآن متابعة الأقسام التالية والأسئلة والتوقيع.", "वीडियो पूरा हुआ। अब आप अगले भागों, प्रश्नों और हस्ताक्षर पर जा सकते हैं।"],
+  vPlay: ["Play", "تشغيل", "चलाएं"], vPause: ["Pause", "إيقاف مؤقت", "रोकें"], vBack: ["Back 10 seconds", "رجوع 10 ثوانٍ", "10 सेकंड पीछे"], vMute: ["Sound on/off", "تشغيل/كتم الصوت", "आवाज़ चालू/बंद"], vFull: ["Full screen", "ملء الشاشة", "पूरी स्क्रीन"],
+  videoNoSkip: ["The video cannot be skipped or sped up. It pauses if you leave this page.", "لا يمكن تخطي الفيديو أو تسريعه، ويتوقف مؤقتاً إذا غادرت هذه الصفحة.", "वीडियो को आगे नहीं बढ़ाया या तेज़ नहीं किया जा सकता। पेज छोड़ने पर यह रुक जाता है।"],
   videoLocked: ["Please watch the whole video first.", "يرجى مشاهدة الفيديو كاملاً أولاً.", "कृपया पहले पूरा वीडियो देखें।"],
   videoLang: ["The video is in English.", "الفيديو باللغة الإنجليزية.", "वीडियो अंग्रेज़ी में है।"],
   autoPlay: ["Auto-play", "تشغيل تلقائي", "ऑटो-प्ले"],

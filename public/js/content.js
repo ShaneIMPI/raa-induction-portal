@@ -18,7 +18,7 @@ export const SITE = { live: true };
 
 /* Induction video. Add a file per language when available (e.g. ar: "/induction-ar.mp4");
    languages without their own file fall back to English. */
-export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "9" };
+export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "9", seconds: 561 };
 
 /* Voice-over per induction page: /audio/{lang}/{common|eventId}/{file}.mp3
    Event pages (welcome, permits, evacuation) only play for the events listed here. */
@@ -27,7 +27,7 @@ export const VOICE = {
   events: ["iktva27-forum", "iktva27-gala"],
   // Pages whose text changed (ERP Rev 6 / HIRA Rev 0, 28 Dec 2026): the player stays hidden until the new recordings are uploaded.
   // Remove a page from this list once its new MP3s are in public/audio.
-  waiting: ["iktva27-forum/m_evac"],  // "<page>" for all events, or "<event id>/<page>" for one event
+  waiting: [],  // "<page>" for all events, or "<event id>/<page>" for one event
   pages: {
     m_welcome: "event/03-welcome-scope", m_site: "common/04-site-rules", m_ppe: "common/05-ppe-heat-welfare",
     m_permits: "event/06-permits-workstreams", m_report: "common/07-reporting-stop-work", m_buddy: "common/15-buddy-system", m_alerts: "common/08-alert-levels",
@@ -351,7 +351,17 @@ export const QUIZ = [
    [["Run past the attacker to the nearest exit", "اركض متجاوزاً المهاجم إلى أقرب مخرج", "हमलावर के पास से भागकर नज़दीकी निकास तक जाएं"],
     ["Film the attacker on your phone as evidence", "صوّر المهاجم بهاتفك كدليل", "सबूत के लिए फ़ोन से हमलावर का वीडियो बनाएं"],
     ["Shout to your colleagues to warn them", "نادِ زملاءك بصوت عالٍ لتحذيرهم", "साथियों को ज़ोर से आवाज़ देकर चेतावनी दें"],
-    ["Lock or block the door, silence your phone, stay out of sight and call 911 when safe", "أغلق الباب أو اسدّه، واجعل هاتفك صامتاً، وابقَ بعيداً عن الأنظار، واتصل بـ 911 عندما يكون ذلك آمناً", "दरवाज़ा बंद करें या रोकें, फ़ोन साइलेंट करें, नज़र से छिपे रहें और सुरक्षित होने पर 911 पर कॉल करें"]], 3]
+    ["Lock or block the door, silence your phone, stay out of sight and call 911 when safe", "أغلق الباب أو اسدّه، واجعل هاتفك صامتاً، وابقَ بعيداً عن الأنظار، واتصل بـ 911 عندما يكون ذلك آمناً", "दरवाज़ा बंद करें या रोकें, फ़ोन साइलेंट करें, नज़र से छिपे रहें और सुरक्षित होने पर 911 पर कॉल करें"]], 3],
+  [["Your area is evacuated. Where do you go?", "يتم إخلاء منطقتك. إلى أين تذهب؟", "आपके क्षेत्र को खाली कराया जाता है। आप कहां जाएंगे?"],
+   [["The car park nearest your vehicle", "أقرب موقف إلى سيارتك", "अपने वाहन के सबसे पास वाली पार्किंग"],
+    ["Back to the hotel on the shuttle", "العودة إلى الفندق بالحافلة", "शटल से वापस होटल"],
+    ["The assembly point your supervisor gives you: a green sign with its letter, AP-A to AP-I", "نقطة التجمع التي يحددها مشرفك: لافتة خضراء عليها حرفها، من AP-A إلى AP-I", "आपके सुपरवाइज़र द्वारा बताया गया असेंबली पॉइंट: अपने अक्षर वाला हरा साइन, AP-A से AP-I"],
+    ["Anywhere outside the fence", "أي مكان خارج السور", "बाड़ के बाहर कहीं भी"]], 2],
+  [["You are driving on site when an air alert sounds. What do you do?", "تقود مركبة في الموقع عندما يصدر تنبيه جوي. ماذا تفعل؟", "आप साइट पर गाड़ी चला रहे हैं और हवाई अलर्ट बजता है। आप क्या करेंगे?"],
+   [["Stay in the vehicle with the windows closed", "ابقَ في المركبة مع إغلاق النوافذ", "खिड़कियां बंद करके वाहन में ही रहें"],
+    ["Stop, switch off, keep clear of the emergency road and shelter in the nearest solid hall", "توقف وأطفئ المحرك، وابتعد عن طريق الطوارئ، واحتمِ في أقرب قاعة صلبة", "रुकें, इंजन बंद करें, आपातकालीन सड़क से दूर रहें और सबसे नज़दीकी पक्के हॉल में आश्रय लें"],
+    ["Drive off site as fast as you can", "اخرج بالمركبة من الموقع بأسرع ما يمكن", "जितनी जल्दी हो सके गाड़ी लेकर साइट से निकल जाएं"],
+    ["Park on the emergency road and wait", "اركن على طريق الطوارئ وانتظر", "आपातकालीन सड़क पर गाड़ी खड़ी करके इंतज़ार करें"]], 1]
 ];
 
 /* ------------------------------- EVENTS ---------------------------------- */
@@ -474,12 +484,12 @@ export const DEFAULT_EVENTS = [
     client: "Aramco",
     control: ["Ithra venue operator and Aramco event command", "مشغّل مكان إثراء وقيادة فعالية أرامكو", "इथरा वेन्यू ऑपरेटर और Aramco इवेंट कमांड"],
     status: "Live",
-    dates: "11 January 2027",
+    dates: "10 January 2027",
     periods: [
-      [["On-site service", "فترة العمل في الموقع", "साइट पर सेवा अवधि"], "2 Jan 2027 (from 18:00) – 11 Jan 2027"],
+      [["On-site service", "فترة العمل في الموقع", "साइट पर सेवा अवधि"], "2 Jan 2027 (from 18:00) – 10 Jan 2027"],
       [["Set-up", "التجهيز", "सेट-अप"], "3–8 Jan 2027"],
       [["Rehearsal", "البروفة", "रिहर्सल"], "9 Jan 2027"],
-      [["Event and dismantling", "الفعالية والتفكيك", "इवेंट और डिस्मेंटलिंग"], "11 Jan 2027"]
+      [["Event and dismantling", "الفعالية والتفكيك", "इवेंट और डिस्मेंटलिंग"], "10 Jan 2027"]
     ],
     workstreams: [
       [["Gala dinner", "حفل العشاء", "गाला डिनर"], ["Catering interfaces, fire loads, crowd flow and late-night fatigue.", "التنسيق مع التموين، الأحمال الحرارية، تدفق الحشود والإرهاق الليلي.", "केटरिंग तालमेल, आग का भार, भीड़ का प्रवाह और देर रात की थकान।"], ["Catering RAMS, kitchen and hot surfaces, electrical and fire precautions, loading routes, late shifts, crowd flow and exits agreed with Ithra and the organiser.", "تقييم مخاطر التموين، المطبخ والأسطح الساخنة، احتياطات الكهرباء والحريق، طرق التحميل، المناوبات المتأخرة، تدفق الحشود والمخارج بالاتفاق مع إثراء والمنظِّم.", "केटरिंग RAMS, किचन और गर्म सतहें, बिजली और आग से बचाव, लोडिंग रास्ते, देर की शिफ़्ट, भीड़ का प्रवाह और निकास — इथरा और आयोजक के साथ तय।"]],

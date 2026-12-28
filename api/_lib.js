@@ -42,6 +42,7 @@ export function ensureSchema() {
     await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_room text`;
     await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS raa_no text`;
     await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_name text`;
+    await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS video_watched_seconds int`;
     // RA&A induction numbers: one per person (by email). 1–3 are reserved by name; others start at 4.
     await sql`CREATE SEQUENCE IF NOT EXISTS raa_no_seq START 4 MINVALUE 4`;
     await sql`CREATE TABLE IF NOT EXISTS raa_numbers (

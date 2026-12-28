@@ -37,7 +37,8 @@ ALTER TABLE inductions ADD COLUMN IF NOT EXISTS email text;
 ALTER TABLE inductions ADD COLUMN IF NOT EXISTS department text;
 ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_room text;
 ALTER TABLE inductions ADD COLUMN IF NOT EXISTS raa_no text;
-ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_name text;       -- e.g. RAA-004
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_name text;
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS video_watched_seconds int;  -- seconds of the video actually played       -- e.g. RAA-004
 
 -- One RA&A number per person (matched by email). RAA-001 to RAA-003 are kept for named people.
 CREATE SEQUENCE IF NOT EXISTS raa_no_seq START 4 MINVALUE 4;

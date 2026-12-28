@@ -2,7 +2,7 @@ import { LANGS, COMPANY, QUIZ, DEFAULT_EVENTS, VIDEO, VIDEO_CREDITS, SITE, VOICE
 import { UI } from "./i18n.js";
 
 /* ------------------------------------------------------------------ state */
-const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: null, adminKey: null, videoMax: 0, videoDoneAt: null, voiceAuto: true };
+const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: null, adminKey: null, videoMax: 0, videoWatched: 0, videoDoneAt: null, voiceAuto: true };
 let events = [];
 let online = false;            // true when the Neon API answers
 const memRegister = [];        // offline test mode only
@@ -58,7 +58,7 @@ $("langSel").onchange = () => { S.lang = $("langSel").value; chrome(); render();
 $("evSel").onchange = () => selectEvent($("evSel").value);
 function selectEvent(id) {
   if (id === S.ev) return;
-  S.ev = id; S.step = 0; S.answers = {}; S.quizDone = false; S.order = null; S.worker = {}; S.videoMax = 0; S.videoDoneAt = null;
+  S.ev = id; S.step = 0; S.answers = {}; S.quizDone = false; S.order = null; S.worker = {}; S.videoMax = 0; S.videoWatched = 0; S.videoDoneAt = null;
   chrome(); render();
 }
 
@@ -215,28 +215,73 @@ function saveDetails() {
 
 function renderVideo(box) {
   const src = VIDEO[S.lang] || VIDEO.en;
+  const done = !!S.videoDoneAt;
   box.innerHTML = `<h2>${t("m_video")}</h2>
-    <div class="induction-video">
-      <video id="inductionVideo" controls playsinline preload="metadata" src="${esc(src)}"
-        style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px;background:#000;display:block">${t("videoErr")}</video>
-      <p id="videoStatus" style="font-size:15px;margin-top:8px;font-weight:600">${S.videoDoneAt ? t("videoDone") : t("videoIntro", { m: VIDEO.minutes })}</p>
+    <div class="induction-video" id="vwrap">
+      <video id="inductionVideo" playsinline webkit-playsinline preload="metadata" src="${esc(src)}"
+        disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback nofullscreen"
+        oncontextmenu="return false" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:10px 10px 0 0;background:#000;display:block">${t("videoErr")}</video>
+      <div class="vbar">
+        <button type="button" id="vPlay" class="vbtn">▶ ${t("vPlay")}</button>
+        <button type="button" id="vBack" class="vbtn" title="${t("vBack")}">⟲ 10s</button>
+        <div class="vprog" aria-hidden="true"><div id="vFill"></div></div>
+        <span id="vTime" class="ltr vtime">0:00 / 0:00</span>
+        <button type="button" id="vMute" class="vbtn" title="${t("vMute")}">🔊</button>
+        <button type="button" id="vFull" class="vbtn" title="${t("vFull")}">⛶</button>
+      </div>
+      <p id="videoStatus" style="font-size:15px;margin-top:8px;font-weight:600">${done ? t("videoDone") : t("videoIntro", { m: VIDEO.minutes })}</p>
+      ${done ? "" : `<p class="small muted">${t("videoNoSkip")}</p>`}
       ${!VIDEO[S.lang] && S.lang !== "en" ? `<p class="small muted">${t("videoLang")}</p>` : ""}
     </div>`;
-  const v = $("inductionVideo"), btn = $("next");
-  if (!S.videoDoneAt) btn.disabled = true;
-  v.addEventListener("loadedmetadata", () => { if (S.videoMax > 1 && !S.videoDoneAt) v.currentTime = S.videoMax; });
-  v.addEventListener("seeking", () => {                               // no skipping ahead
-    if (!S.videoDoneAt && v.currentTime > S.videoMax + 1) v.currentTime = S.videoMax;
-  });
-  v.addEventListener("timeupdate", () => {
-    if (!S.videoDoneAt && !v.seeking) S.videoMax = Math.max(S.videoMax, v.currentTime);
-  });
-  v.addEventListener("ended", () => {
-    if (!S.videoDoneAt && S.videoMax < v.duration - 3) return;         // reached the end by seeking
+  const v = $("inductionVideo"), btn = $("next"), wrap = $("vwrap");
+  const fmt = x => { x = Math.max(0, Math.floor(x || 0)); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`; };
+  let last = null;
+  if (!done) btn.disabled = true;
+  const paint = () => {
+    $("vPlay").textContent = v.paused ? `▶ ${t("vPlay")}` : `❚❚ ${t("vPause")}`;
+    $("vFill").style.width = v.duration ? `${Math.min(100, v.currentTime / v.duration * 100)}%` : "0";
+    $("vTime").textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)}`;
+    $("vMute").textContent = v.muted ? "🔇" : "🔊";
+  };
+  const finish = () => {
+    if (S.videoDoneAt) return;
+    // only counts when (nearly) every second was actually played at normal speed
+    if (!v.duration || S.videoWatched < v.duration * 0.95 || S.videoMax < v.duration - 2) return;
     S.videoDoneAt = new Date().toISOString();
     btn.disabled = false;
     $("videoStatus").textContent = t("videoDone");
+  };
+  v.addEventListener("loadedmetadata", () => { if (S.videoMax > 1 && !done) v.currentTime = S.videoMax; paint(); });
+  v.addEventListener("seeking", () => {                                   // never ahead of what was watched
+    if (!S.videoDoneAt && v.currentTime > S.videoMax + 0.5) v.currentTime = S.videoMax;
+    last = null;
   });
+  v.addEventListener("ratechange", () => { if (v.playbackRate !== 1) v.playbackRate = 1; });   // no speeding up
+  v.addEventListener("timeupdate", () => {
+    if (!S.videoDoneAt && !v.seeking) {
+      const d = last == null ? 0 : v.currentTime - last;
+      if (d > 0 && d <= 1.5 && v.playbackRate === 1) S.videoWatched += d;
+      S.videoMax = Math.max(S.videoMax, Math.min(v.currentTime, S.videoMax + 1.5));
+    }
+    last = v.currentTime; paint();
+  });
+  v.addEventListener("play", () => { last = v.currentTime; paint(); });
+  v.addEventListener("pause", paint);
+  v.addEventListener("ended", () => { finish(); paint(); });
+  $("vPlay").onclick = () => (v.paused ? v.play() : v.pause());
+  v.onclick = () => (v.paused ? v.play() : v.pause());
+  $("vBack").onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); };
+  $("vMute").onclick = () => { v.muted = !v.muted; paint(); };
+  $("vFull").onclick = () => {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => { });
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();        // iPhone: the skip guard above still applies
+  };
+  if (!S.videoVisHook) {                                                  // pause when the person leaves the page or app
+    S.videoVisHook = true;
+    document.addEventListener("visibilitychange", () => { const x = document.getElementById("inductionVideo"); if (document.hidden && x && !x.paused) x.pause(); });
+  }
+  paint();
 }
 
 function renderQuiz(box) {
@@ -280,7 +325,7 @@ async function submit() {
     event_id: e.id, name: w.name, first_name: w.first, surname: w.surname, email: w.email, department: w.department, hotel_room: w.hotel, hotel_name: w.hotelName,
     employer: w.employer, role: w.role,
     workstream: w.workstreamName || "", work_area: w.areaName || "", language: S.lang,
-    supervisor: w.supervisor, mobile: w.mobile, accred: w.accred || "", score: S.score, signature: sig, video_completed_at: S.videoDoneAt
+    supervisor: w.supervisor, mobile: w.mobile, accred: w.accred || "", score: S.score, signature: sig, video_completed_at: S.videoDoneAt, video_watched_seconds: Math.round(S.videoWatched)
   };
   const btn = $("next"); btn.disabled = true; btn.textContent = t("saving");
   let rec;
@@ -296,7 +341,7 @@ async function submit() {
     msg(t("saveFail"), t("saveFailMsg")); return;
   }
   S.last = { ...rec, email: w.email, signature: sig, areaIdx: w.areaIdx, eventId: e.id };
-  S.step = 0; S.answers = {}; S.quizDone = false; S.worker = {}; S.order = null; S.videoMax = 0; S.videoDoneAt = null;
+  S.step = 0; S.answers = {}; S.quizDone = false; S.worker = {}; S.order = null; S.videoMax = 0; S.videoWatched = 0; S.videoDoneAt = null;
   location.hash = "card";
 }
 
@@ -427,8 +472,8 @@ async function vAdmin() {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + c], { type: "text/csv;charset=utf-8" })); a.download = "raa-work-buddy-list.csv"; a.click(); };
   $("srch").oninput = draw; $("rf").onclick = load;
   const csv = () => {
-    const h = ["RA&A no.", "Record ID", "Event", "First name", "Surname", "Name", "Email", "Department", "Hotel name", "Hotel room", "Employer", "Role", "Workstream", "Work area", "Language", "Supervisor", "Contact number", "Accreditation", "Date/time", "Video completed", "Trainer", "Score", "Status"];
-    const k = ["raa_no", "id", "event_id", "first_name", "surname", "name", "email", "department", "hotel_name", "hotel_room", "employer", "role", "workstream", "work_area", "language", "supervisor", "mobile", "accred", "created_at", "video_completed_at", "trainer", "score", "status"];
+    const h = ["RA&A no.", "Record ID", "Event", "First name", "Surname", "Name", "Email", "Department", "Hotel name", "Hotel room", "Video watched (seconds)", "Employer", "Role", "Workstream", "Work area", "Language", "Supervisor", "Contact number", "Accreditation", "Date/time", "Video completed", "Trainer", "Score", "Status"];
+    const k = ["raa_no", "id", "event_id", "first_name", "surname", "name", "email", "department", "hotel_name", "hotel_room", "video_watched_seconds", "employer", "role", "workstream", "work_area", "language", "supervisor", "mobile", "accred", "created_at", "video_completed_at", "trainer", "score", "status"];
     return [h, ...rows.map(r => k.map(x => x === "trainer" ? "Digital induction (portal)" : x === "status" ? "Complete" : r[x] ?? ""))].map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   };
   $("csv").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv()], { type: "text/csv;charset=utf-8" })); a.download = `induction-register-${e.id}.csv`; a.click(); };
