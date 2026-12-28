@@ -1,7 +1,7 @@
 {
-  "name": "RA&A Site Induction",
+  "name": "RA&A Emergency Protocol Induction",
   "short_name": "RA&A Induction",
-  "description": "RA&A staff and contractor site induction portal",
+  "description": "RA&A Emergency Protocol Induction",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

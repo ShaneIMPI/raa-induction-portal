@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RA&A Site Induction Portal — CONTENT
+   RA&A Emergency Protocol Induction — CONTENT
    Every text is either a plain string or an array [English, Arabic, Hindi].
    Arabic and Hindi are working translations: have them checked by a
    certified translator before go-live.
