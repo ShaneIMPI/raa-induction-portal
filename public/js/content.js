@@ -27,7 +27,7 @@ export const VOICE = {
   events: ["iktva27-forum", "iktva27-gala"],
   // Pages whose text changed (ERP Rev 6 / HIRA Rev 0, 28 Dec 2026): the player stays hidden until the new recordings are uploaded.
   // Remove a page from this list once its new MP3s are in public/audio.
-  waiting: ["m_site", "m_report", "m_alerts", "m_escal", "m_emerg", "m_contacts", "m_sign", "m_buddy"],
+  waiting: [],
   pages: {
     m_welcome: "event/03-welcome-scope", m_site: "common/04-site-rules", m_ppe: "common/05-ppe-heat-welfare",
     m_permits: "event/06-permits-workstreams", m_report: "common/07-reporting-stop-work", m_buddy: "common/15-buddy-system", m_alerts: "common/08-alert-levels",
