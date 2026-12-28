@@ -30,6 +30,26 @@ CREATE TABLE IF NOT EXISTS inductions (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+-- Added Dec 2026: person details and RA&A induction number
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS first_name text;
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS surname text;
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS department text;
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_room text;
+ALTER TABLE inductions ADD COLUMN IF NOT EXISTS raa_no text;       -- e.g. RAA-004
+
+-- One RA&A number per person (matched by email). RAA-001 to RAA-003 are kept for named people.
+CREATE SEQUENCE IF NOT EXISTS raa_no_seq START 4 MINVALUE 4;
+CREATE TABLE IF NOT EXISTS raa_numbers (
+  num         int PRIMARY KEY,
+  reserved    boolean NOT NULL DEFAULT false,
+  first_name  text,
+  surname     text,
+  email       text UNIQUE,
+  claimed_at  timestamptz
+);
+INSERT INTO raa_numbers (num, reserved) VALUES (1, true), (2, true), (3, true) ON CONFLICT (num) DO NOTHING;
+
 CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created_at DESC);
 
 -- Useful queries

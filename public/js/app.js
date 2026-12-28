@@ -47,7 +47,7 @@ function chrome() {
   $("bar").hidden = online && SITE.live;
   $("hEvent").textContent = e ? `${tr(e.name)} — ${tr(e.venue)}, ${tr(e.city)}` : "";
   $("hSub").textContent = e ? `${t("sub")} · ${e.dates}` : t("sub");
-  $("nHome").textContent = t("navHome"); $("nInd").textContent = t("navInd"); $("nCard").textContent = t("navCard"); $("nAdmin").textContent = t("navAdmin");
+  $("nHome").textContent = t("navHome"); $("nInd").textContent = t("navInd"); $("nCard").textContent = t("navCard"); $("nBuddy").textContent = t("navBuddy"); $("nAdmin").textContent = t("navAdmin");
   $("lLang").textContent = t("language"); $("lEv").textContent = t("event");
   $("langSel").innerHTML = LANGS.map(l => `<option value="${l.code}"${l.code === S.lang ? " selected" : ""}>${l.label}</option>`).join("");
   $("evSel").innerHTML = events.map(x => `<option value="${esc(x.id)}"${x.id === S.ev ? " selected" : ""}>${tx(x.name)}</option>`).join("");
@@ -93,12 +93,14 @@ function modules() {
       <div class="facts"><div><b>${t("client")}</b>${esc(e.client)}</div><div><b>${t("venue")}</b>${tx(e.venue)}, ${tx(e.city)}</div><div><b>${t("dates")}</b><span class="ltr">${esc(e.dates)}</span></div></div>
       <h3>${t("programme")}</h3><table class="stack"><tbody>${(e.periods || []).map(p => `<tr><td><b>${tx(p[0])}</b></td><td class="ltr">${esc(p[1])}</td></tr>`).join("")}</tbody></table>
       <div class="rule y">${t("boundary", { c: tx(e.control) })}</div>` },
-    { k: "m_site", html: () => `<h2>${t("m_site")}</h2>${list(COMPANY.site)}` },
+    { k: "m_site", html: () => `<h2>${t("m_site")}</h2>${list(COMPANY.site)}<h3>${t("secTitle")}</h3>${list(COMPANY.security)}` },
     { k: "m_ppe", html: () => `<h2>${t("m_ppe")}</h2>${list(COMPANY.ppe)}` },
     { k: "m_permits", html: () => `<h2>${t("m_permits")}</h2>${list(COMPANY.permits)}
       <h3 style="margin-top:20px">${t("wsTitle")}${ws != null ? ` — ${t("wsMine")}` : ""}</h3>
       <table class="stack"><thead><tr><th>${t("wsCol")}</th><th>${t("risks")}</th><th>${t("controls")}</th></tr></thead><tbody>${e.workstreams.map((w, i) => `<tr class="${String(i) === String(ws) ? "mine" : ""}"><td><b>${tx(w[0])}</b></td><td>${tx(w[1])}</td><td>${tx(w[2])}</td></tr>`).join("")}</tbody></table>` },
     { k: "m_report", html: () => `<h2>${t("m_report")}</h2>${list(COMPANY.stopwork)}<h3>${t("howReport")}</h3>${list(COMPANY.report)}` },
+    { k: "m_buddy", html: () => `<h2>${t("m_buddy")}</h2><p>${tx(COMPANY.buddy.intro)}</p><div class="rule y">${tx(COMPANY.buddy.example)}</div><p>${tx(COMPANY.buddy.find)}</p>
+      <h3>${t("buddyDo")}</h3>${list(COMPANY.buddy.does)}<h3>${t("buddyNever")}</h3>${list(COMPANY.buddy.never)}<div class="rule">${tx(COMPANY.buddy.limit)}</div>` },
     { k: "m_alerts", html: () => `<h2>${t("m_alerts")}</h2><p>${t("alertsIntro")}</p>${lvlCards()}<div class="rule y">${tx(COMPANY.alertRule)}</div>` },
     { k: "m_escal", html: () => `<h2>${t("m_escal")}</h2><div class="flow">${COMPANY.escalation.map((s, i) => `<div><b>${i + 1}. ${tx(s[0])}</b><span class="small">${tx(s[1])}</span></div>`).join("")}</div>
       <h3 style="margin-top:22px">${t("ladder")}</h3><table class="stack"><thead><tr><th>${t("level")}</th><th>${t("role")}</th><th>${t("resp")}</th></tr></thead><tbody>${COMPANY.ladder.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${tx(r[1])}</td><td>${tx(r[2])}</td></tr>`).join("")}</tbody></table>
@@ -143,6 +145,7 @@ function vInduction() {
   else box.innerHTML = m.html() + `<label class="o" style="display:flex;gap:10px;margin-top:20px;font-weight:600;font-size:16px"><input type="checkbox" id="ack" style="width:22px;height:22px;flex:none"> ${t("ack")}</label>`;
   const voA = $("voA");
   if (voA) {
+    voA.onerror = () => { const b = voA.closest(".vo"); if (b) b.remove(); };  // recording not uploaded yet
     $("voAuto").onchange = e => { S.voiceAuto = e.target.checked; if (S.voiceAuto) voA.play().catch(() => { }); else voA.pause(); };
     // Plays straight away when the page was opened by a tap (Next, Back, a step, the language list).
     // Browsers block sound on a fresh page load with no tap; then the play button is there.
@@ -163,7 +166,7 @@ function vInduction() {
 
 /* voice-over player for the current page, in the chosen language */
 function voiceSrc(k) {
-  const f = VOICE.pages[k]; if (!f || !VOICE.langs.includes(S.lang)) return null;
+  const f = VOICE.pages[k]; if (!f || !VOICE.langs.includes(S.lang) || (VOICE.waiting || []).includes(k)) return null;
   if (f.startsWith("event/")) return VOICE.events.includes(S.ev) ? `/audio/${S.lang}/${S.ev}/${f.slice(6)}.mp3` : null;
   return `/audio/${S.lang}/${f}.mp3`;
 }
@@ -172,18 +175,21 @@ function voiceBar(k) {
   return `<div class="vo"><span>🔊 ${t("listen")}</span><audio id="voA" controls preload="auto" src="${src}"></audio><label class="voauto"><input type="checkbox" id="voAuto"${S.voiceAuto ? " checked" : ""}> ${t("autoPlay")}</label></div>`;
 }
 
-const FIELDS = ["name", "employer", "role", "workstream", "area", "supervisor", "mobile", "accred"];
+const FIELDS = ["first", "surname", "mobile", "email", "department", "hotel", "employer", "role", "workstream", "area", "supervisor", "accred"];
+const LABEL = k => t(k === "mobile" ? "f_contact" : "f_" + k);
 function renderDetails(box) {
   const e = ev(), w = S.worker;
   const fld = k => {
     if (k === "workstream") return `<select id="f_${k}"><option value="">${t("select")}</option>${e.workstreams.map((x, i) => `<option value="${i}"${String(w.workstream) === String(i) ? " selected" : ""}>${tx(x[0])}</option>`).join("")}</select>`;
     if (k === "area") return `<select id="f_${k}"><option value="">${t("select")}</option>${e.areas.map((x, i) => `<option value="${i}"${String(w.areaIdx) === String(i) ? " selected" : ""}>${tx(x[0])}</option>`).join("")}</select>`;
-    const type = k === "mobile" ? "tel" : "text";
-    return `<input id="f_${k}" type="${type}" value="${esc(w[k] || "")}" autocomplete="off" maxlength="120">`;
+    const type = k === "mobile" ? "tel" : k === "email" ? "email" : "text";
+    const ac = { first: "given-name", surname: "family-name", mobile: "tel", email: "email" }[k] || "off";
+    const ph = k === "mobile" ? ` placeholder="+966 5X XXX XXXX" dir="ltr"` : k === "email" ? ` dir="ltr"` : "";
+    return `<input id="f_${k}" type="${type}" value="${esc(w[k] || "")}" autocomplete="${ac}" maxlength="${k === "email" ? 160 : 120}"${ph} required>`;
   };
   const keys = FIELDS.filter(k => k !== "area" || (e.areas || []).length);
   box.innerHTML = `<h2>${t("m_details")}</h2><p class="muted">${t("detailsIntro")}</p>
-    <form class="form" onsubmit="return false">${keys.map(k => `<div><label for="f_${k}">${t("f_" + k)}</label>${fld(k)}</div>`).join("")}</form>
+    <form class="form" onsubmit="return false">${keys.map(k => `<div><label for="f_${k}">${LABEL(k)}${k === "accred" ? "" : ' <span class="req">*</span>'}</label>${fld(k)}</div>`).join("")}</form>
     ${online ? "" : `<p class="small muted" style="margin-top:14px">${t("testNote")}</p>`}`;
 }
 function saveDetails() {
@@ -192,9 +198,13 @@ function saveDetails() {
     const el = $("f_" + k); if (!el) continue;
     const v = el.value.trim();
     if (k === "area") w.areaIdx = v; else w[k] = v;
-    if (k !== "accred" && !v) miss.push(t("f_" + k));
+    if (k !== "accred" && !v) miss.push(LABEL(k));
   }
   if (miss.length) { msg(t("missingTitle"), `${t("missingMsg")} ${miss.map(esc).join(", ")}`); return false; }
+  w.email = w.email.toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(w.email)) { msg(t("checkTitle"), t("badEmail")); return false; }
+  if (w.mobile.replace(/\D/g, "").length < 7) { msg(t("checkTitle"), t("badMobile")); return false; }
+  w.name = `${w.first} ${w.surname}`.replace(/\s+/g, " ").trim();
   w.workstreamName = tr(e.workstreams[+w.workstream]?.[0]) && e.workstreams[+w.workstream][0][0];
   w.areaName = w.areaIdx !== "" && w.areaIdx != null ? e.areas[+w.areaIdx]?.[0]?.[0] || "" : "";
   S.worker = w; return true;
@@ -264,7 +274,8 @@ async function submit() {
   const e = ev(), w = S.worker;
   let sig = ""; try { sig = $("sig").toDataURL("image/png"); } catch { }
   const body = {
-    event_id: e.id, name: w.name, employer: w.employer, role: w.role,
+    event_id: e.id, name: w.name, first_name: w.first, surname: w.surname, email: w.email, department: w.department, hotel_room: w.hotel,
+    employer: w.employer, role: w.role,
     workstream: w.workstreamName || "", work_area: w.areaName || "", language: S.lang,
     supervisor: w.supervisor, mobile: w.mobile, accred: w.accred || "", score: S.score, signature: sig, video_completed_at: S.videoDoneAt
   };
@@ -274,14 +285,14 @@ async function submit() {
     if (online) rec = (await api("/api/inductions", { method: "POST", body: JSON.stringify(body) })).record;
     else {
       const d = new Date();
-      rec = { ...body, id: `IND-${e.short || "EVT"}-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-T${String(memRegister.length + 1).padStart(3, "0")}`, created_at: d.toISOString() };
+      rec = { ...body, raa_no: "RAA-T" + String(memRegister.length + 1).padStart(2, "0"), id: `IND-${e.short || "EVT"}-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-T${String(memRegister.length + 1).padStart(3, "0")}`, created_at: d.toISOString() };
       memRegister.push(rec);
     }
   } catch (err) {
     btn.disabled = false; btn.textContent = t("submit");
     msg(t("saveFail"), t("saveFailMsg")); return;
   }
-  S.last = { ...rec, signature: sig, areaIdx: w.areaIdx, eventId: e.id };
+  S.last = { ...rec, email: w.email, signature: sig, areaIdx: w.areaIdx, eventId: e.id };
   S.step = 0; S.answers = {}; S.quizDone = false; S.worker = {}; S.order = null; S.videoMax = 0; S.videoDoneAt = null;
   location.hash = "card";
 }
@@ -295,21 +306,46 @@ function vCard() {
   app.innerHTML = `<h1>${t("doneTitle")}</h1><p>${t("doneIntro")}</p>
   <div class="grid2" style="align-items:start">
    <div class="cert"><div class="top"><div><b class="ltr" style="font:800 22px var(--f)">RA<span style="color:var(--red)">&amp;</span>A</b> · ${t("certificate")}</div><span class="tag">${t("complete")}</span></div>
-    <div style="padding:20px"><h2 style="margin-bottom:4px">${esc(r.name)}</h2><p class="muted" style="margin-top:0">${esc(r.role)} · ${esc(r.employer)}</p>
+    <div style="padding:20px">${r.raa_no ? `<div class="raano"><span>${t("raaNo")}</span><b class="ltr">${esc(r.raa_no)}</b></div>` : ""}<h2 style="margin-bottom:4px">${esc(r.name)}</h2><p class="muted" style="margin-top:0">${esc(r.role)} · ${esc(r.employer)}</p>
     <table><tbody>
+     ${r.department ? `<tr><td>${t("f_department")}</td><td>${esc(r.department)}</td></tr>` : ""}${r.hotel_room ? `<tr><td>${t("f_hotel")}</td><td class="ltr">${esc(r.hotel_room)}</td></tr>` : ""}
      <tr><td>${t("event")}</td><td><b>${tx(e.name)}</b><br>${tx(e.venue)}</td></tr>
      <tr><td>${t("f_workstream")}</td><td>${esc(r.workstream)}</td></tr>
      ${a ? `<tr><td>${t("yourArea")}</td><td>${tx(a[0])}</td></tr><tr><td>${t("primaryAP")}</td><td><b class="ltr">${esc(a[1])}</b> · ${t("altAP")}: <span class="ltr">${esc(a[2])}</span></td></tr>` : ""}
      <tr><td>${t("recordId")}</td><td class="ltr"><b>${esc(r.id)}</b></td></tr><tr><td>${t("completed")}</td><td class="ltr">${esc(new Date(r.created_at).toLocaleString())}</td></tr><tr><td>${t("score")}</td><td>${esc(r.score)}%</td></tr>${r.video_completed_at ? `<tr><td>${t("videoAt")}</td><td class="ltr">${esc(new Date(r.video_completed_at).toLocaleString())}</td></tr>` : ""}
     </tbody></table>${r.signature ? `<img src="${r.signature}" alt="Signature" style="max-width:220px;height:auto;margin-top:10px;background:#fff;border-radius:6px">` : ""}</div></div>
    <div class="pocket"><div class="t">${t("pocket")} — ${tx(e.name)}</div>
-    <div style="padding:10px 14px"><b>${esc(r.name)}</b> · <span class="ltr">${esc(r.id)}</span>${a ? `<br>${t("primaryAP")}: <b class="ltr">${esc(a[1])}</b> · ${t("altAP")}: <span class="ltr">${esc(a[2])}</span><br><span class="small">${t("aerial")}: ${tx(a[3])}</span>` : ""}</div>
+    <div style="padding:10px 14px">${r.raa_no ? `<b class="ltr" style="color:var(--red)">${esc(r.raa_no)}</b> · ` : ""}<b>${esc(r.name)}</b> · <span class="ltr">${esc(r.id)}</span>${a ? `<br>${t("primaryAP")}: <b class="ltr">${esc(a[1])}</b> · ${t("altAP")}: <span class="ltr">${esc(a[2])}</span><br><span class="small">${t("aerial")}: ${tx(a[3])}</span>` : ""}</div>
     <table><tbody>${key.map(c => `<tr><td>${tx(c[0])}</td><td class="ltr"><b>${ph(c[1])}</b></td></tr>`).join("")}</tbody></table>
     <div style="padding:10px 14px;font-size:13px">${t("l4line")}</div></div>
   </div>
+  ${r.raa_no ? `<div class="card" style="margin-top:18px"><h2>${t("bYourBuddies")}</h2><p class="small muted">${tx(COMPANY.buddy.example)}</p><div id="cardBud">${online ? "…" : `<p class="muted">${t("bOffline")}</p>`}</div></div>` : ""}
   <div class="nav2 noprint"><button class="ghost" id="pr">${t("print")}</button><button class="red" id="dn">${t("done")}</button></div>`;
   $("pr").onclick = () => { try { window.print(); } catch { } };
+  if (online && r.raa_no && r.email) fetchBuddies(r.raa_no, r.email).then(d => { const b = $("cardBud"); if (b) b.innerHTML = budHTML(d); }).catch(() => { const b = $("cardBud"); if (b) b.innerHTML = ""; });
   $("dn").onclick = () => location.hash = "home";
+}
+
+/* ------------------------------------------------------------ work buddies */
+const budBox = (label, p, empty) => `<div class="bud"><div class="k">${label}</div>${p ? `<div class="n ltr">${esc(p.no)}</div><b>${esc(p.name)}</b>${p.department ? `<div class="small muted">${esc(p.department)}</div>` : ""}
+  ${p.mobile ? `<a class="call ltr" href="tel:${esc(p.mobile.replace(/[^+\d]/g, ""))}">${t("bCall")} ${esc(p.mobile)}</a>` : ""}` : `<p class="small muted" style="margin:6px 0 0">${empty}</p>`}</div>`;
+const budHTML = d => `<div class="buds">${budBox(t("bBefore"), d.before, t("bFirst"))}${budBox(t("bAfter"), d.after, t("bPending"))}</div>`;
+async function fetchBuddies(no, email) { return api("/api/buddy", { method: "POST", body: JSON.stringify({ no, email }) }); }
+function vBuddy() {
+  const L = S.last || {};
+  app.innerHTML = `<div class="card" style="max-width:720px"><h2>${t("bTitle")}</h2><p>${tx(COMPANY.buddy.intro)}</p>
+    ${online ? `<form class="form" id="bf"><div><label for="b_no">${t("f_raano")}</label><input id="b_no" dir="ltr" placeholder="RAA-004" value="${esc(L.raa_no || "")}" autocomplete="off"></div>
+    <div><label for="b_em">${t("f_email")}</label><input id="b_em" type="email" dir="ltr" value="${esc(L.email || "")}" autocomplete="email"></div>
+    <div><button class="red">${t("bFind")}</button></div></form><p class="small muted">${t("bIntro")}</p><div id="bres"></div>` : `<p class="muted">${t("bOffline")}</p>`}</div>`;
+  if (!online) return;
+  const go = async () => {
+    const no = $("b_no").value.trim(), em = $("b_em").value.trim(); if (!no || !em) return;
+    $("bres").innerHTML = `<p class="muted">…</p>`;
+    try { const d = await fetchBuddies(no, em); $("bres").innerHTML = `<h3 style="margin-top:16px"><span class="ltr">${esc(d.me.no)}</span> · ${esc(d.me.name)}</h3>${budHTML(d)}`; }
+    catch (err) { $("bres").innerHTML = `<div class="rule">${err.status === 404 ? t("bNotFound") : esc(err.message)}</div>`; }
+  };
+  $("bf").onsubmit = v => { v.preventDefault(); go(); };
+  if (L.raa_no && L.email) go();
 }
 
 /* ------------------------------------------------------------------ admin */
@@ -329,17 +365,20 @@ async function vAdmin() {
   const e = ev();
   app.innerHTML = `<div dir="ltr"><h1>Admin — ${esc(tr(e.name))}</h1><p class="muted">${online ? "Connected to the Neon database." : "Offline test mode — records live in this page only."}</p>
     <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Induction register <span class="muted" id="cnt"></span></h2>
-     <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="srch" placeholder="Search name, employer, ID" style="width:220px"><button class="ghost" id="csv">Download CSV</button><button class="ghost" id="cpy">Copy CSV</button><button class="ghost" id="rf">Refresh</button></div></div>
-     <div class="scroll" style="margin-top:12px"><table class="stack" id="regT"><thead><tr><th>Record ID</th><th>Name</th><th>Employer</th><th>Role</th><th>Workstream</th><th>Area</th><th>Lang</th><th>Date / time</th><th>Score</th><th></th></tr></thead><tbody><tr><td colspan="10">Loading…</td></tr></tbody></table></div></div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="srch" placeholder="Search name, number, email, room" style="width:220px"><button class="ghost" id="csv">Download CSV</button><button class="ghost" id="cpy">Copy CSV</button><button class="ghost" id="rf">Refresh</button></div></div>
+     <div class="scroll" style="margin-top:12px"><table class="stack" id="regT"><thead><tr><th>RA&amp;A no.</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Hotel room</th><th>Employer</th><th>Role</th><th>Workstream</th><th>Area</th><th>Lang</th><th>Date / time</th><th>Score</th><th>Record ID</th><th></th></tr></thead><tbody><tr><td colspan="15">Loading…</td></tr></tbody></table></div></div>
+    ${online ? `<div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Work buddy list <span class="muted" id="bcnt"></span></h2><button class="ghost" id="bcsv">Download buddy list CSV</button></div>
+      <p class="muted">Each person is buddied with the numbers just before and after theirs, across all events. Unissued reserved numbers are skipped.</p><div class="scroll" id="blist">Loading…</div></div>` : ""}
+    ${online ? `<div class="card" style="margin-top:18px"><h2>Reserved numbers</h2><p class="muted">RAA-001 to RAA-003 are kept for the people named here. When a person with that first name and surname does the induction, they get the number. Everyone else is numbered from RAA-004 in the order they finish. Enter the names before these people do their induction. A person keeps one number for all events (matched by email).</p><div id="resv">Loading…</div></div>` : ""}
     <div class="card" style="margin-top:18px"><h2>Events</h2><p class="muted">Edits to English text replace that field's Arabic and Hindi with English until it is translated again (see README).</p>
      <table class="stack"><thead><tr><th>Event</th><th>Venue</th><th>Dates</th><th>Status</th><th></th></tr></thead><tbody>${events.map(x => `<tr><td><b>${esc(tr(x.name))}</b></td><td>${esc(tr(x.venue))}</td><td>${esc(x.dates)}</td><td>${esc(x.status)}</td><td><button class="ghost" data-ed="${esc(x.id)}">Edit</button></td></tr>`).join("")}</tbody></table>
      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="red" id="newEv">Add event (copy of current)</button>${online ? `<button class="ghost" id="resetEv">Reset events to built-in defaults</button>` : ""}<button class="ghost" id="lo">Sign out</button></div><div id="edit"></div></div></div>`;
   let rows = [];
   const draw = () => {
     const q = ($("srch").value || "").toLowerCase();
-    const f = rows.filter(r => [r.id, r.name, r.employer].join(" ").toLowerCase().includes(q));
+    const f = rows.filter(r => [r.id, r.raa_no, r.name, r.email, r.department, r.hotel_room, r.employer].join(" ").toLowerCase().includes(q));
     $("cnt").textContent = `(${f.length})`;
-    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td>${esc(r.id)}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td><button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="10" class="muted">No inductions yet for this event.</td></tr>`;
+    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.raa_no || "")}</b></td><td><b>${esc(r.name)}</b></td><td>${esc(r.email || "")}</td><td>${esc(r.mobile || "")}</td><td>${esc(r.department || "")}</td><td>${esc(r.hotel_room || "")}</td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td class="small">${esc(r.id)}</td><td><button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="15" class="muted">No inductions yet for this event.</td></tr>`;
     app.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
       if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm delete"; b.classList.add("red"); return; }
       try { if (online) await api("/api/inductions?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE" }); else memRegister.splice(memRegister.findIndex(r => r.id === b.dataset.del), 1); load(); } catch (err) { msg("Delete failed", esc(err.message)); }
@@ -351,10 +390,41 @@ async function vAdmin() {
     draw();
   };
   load();
+  const loadRes = async () => {
+    if (!online) return;
+    try {
+      const d = await api("/api/numbers");
+      $("resv").innerHTML = `<table class="stack"><thead><tr><th>Number</th><th>First name</th><th>Surname</th><th>Status</th><th></th></tr></thead><tbody>${d.reserved.map(r => `<tr>
+        <td><b>${esc(r.no)}</b></td><td><input id="rf${r.num}" value="${esc(r.first_name || "")}" ${r.email ? "disabled" : ""}></td><td><input id="rs${r.num}" value="${esc(r.surname || "")}" ${r.email ? "disabled" : ""}></td>
+        <td class="small">${r.email ? `Issued to ${esc(r.email)}<br>${esc(new Date(r.claimed_at).toLocaleString())}` : "Waiting"}</td>
+        <td>${r.email ? `<button class="ghost" data-rel="${r.num}">Release</button>` : `<button class="red" data-sv="${r.num}">Save</button>`}</td></tr>`).join("")}</tbody></table>
+        <p class="small muted" style="margin-top:8px">Last number issued: <b>${esc(d.lastIssued || "none yet")}</b></p>`;
+      app.querySelectorAll("[data-sv]").forEach(b => b.onclick = async () => {
+        const n = b.dataset.sv; try { await api("/api/numbers", { method: "PUT", body: JSON.stringify({ num: +n, first_name: $("rf" + n).value, surname: $("rs" + n).value }) }); msg("Saved", `RAA-00${n} is kept for ${esc($("rf" + n).value)} ${esc($("rs" + n).value)}.`); loadRes(); } catch (err) { msg("Save failed", esc(err.message)); }
+      });
+      app.querySelectorAll("[data-rel]").forEach(b => b.onclick = async () => {
+        if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm release"; b.classList.add("red"); return; }
+        try { await api("/api/numbers", { method: "PUT", body: JSON.stringify({ num: +b.dataset.rel, release: true }) }); loadRes(); } catch (err) { msg("Release failed", esc(err.message)); }
+      });
+    } catch (err) { $("resv").textContent = "Could not load reserved numbers: " + err.message; }
+  };
+  loadRes();
+  let blist = [];
+  const loadBud = async () => {
+    if (!online) return;
+    try {
+      blist = (await api("/api/buddy")).list; $("bcnt").textContent = `(${blist.length})`;
+      $("blist").innerHTML = blist.length ? `<table class="stack"><thead><tr><th>RA&amp;A no.</th><th>Name</th><th>Contact</th><th>Department</th><th>Hotel room</th><th>Buddy before</th><th>Buddy after</th></tr></thead><tbody>${blist.map(b => `<tr><td style="white-space:nowrap"><b>${esc(b.no)}</b></td><td>${esc(b.name || "")}</td><td>${esc(b.mobile || "")}</td><td>${esc(b.department || "")}</td><td>${esc(b.hotel_room || "")}</td><td style="white-space:nowrap">${esc(b.before || "—")}</td><td style="white-space:nowrap">${esc(b.after || "next to finish")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No numbers issued yet.</p>`;
+    } catch (err) { $("blist").textContent = "Could not load the buddy list: " + err.message; }
+  };
+  loadBud();
+  $("bcsv").onclick = () => { const h = ["RA&A no.", "Name", "Contact number", "Department", "Hotel room", "Employer", "Buddy before", "Buddy after"]; const k = ["no", "name", "mobile", "department", "hotel_room", "employer", "before", "after"];
+    const c = [h, ...blist.map(r => k.map(x => r[x] ?? ""))].map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + c], { type: "text/csv;charset=utf-8" })); a.download = "raa-work-buddy-list.csv"; a.click(); };
   $("srch").oninput = draw; $("rf").onclick = load;
   const csv = () => {
-    const h = ["Record ID", "Event", "Name", "Employer", "Role", "Workstream", "Work area", "Language", "Supervisor", "Mobile", "Accreditation", "Date/time", "Video completed", "Trainer", "Score", "Status"];
-    const k = ["id", "event_id", "name", "employer", "role", "workstream", "work_area", "language", "supervisor", "mobile", "accred", "created_at", "video_completed_at", "trainer", "score", "status"];
+    const h = ["RA&A no.", "Record ID", "Event", "First name", "Surname", "Name", "Email", "Department", "Hotel room", "Employer", "Role", "Workstream", "Work area", "Language", "Supervisor", "Contact number", "Accreditation", "Date/time", "Video completed", "Trainer", "Score", "Status"];
+    const k = ["raa_no", "id", "event_id", "first_name", "surname", "name", "email", "department", "hotel_room", "employer", "role", "workstream", "work_area", "language", "supervisor", "mobile", "accred", "created_at", "video_completed_at", "trainer", "score", "status"];
     return [h, ...rows.map(r => k.map(x => x === "trainer" ? "Digital induction (portal)" : x === "status" ? "Complete" : r[x] ?? ""))].map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   };
   $("csv").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv()], { type: "text/csv;charset=utf-8" })); a.download = `induction-register-${e.id}.csv`; a.click(); };
@@ -403,7 +473,7 @@ function editEvent(e, isNew) {
 }
 
 /* ----------------------------------------------------------------- router */
-const V = { home: vHome, induction: vInduction, card: vCard, admin: vAdmin };
+const V = { home: vHome, induction: vInduction, card: vCard, buddy: vBuddy, admin: vAdmin };
 function render() {
   document.querySelectorAll("audio").forEach(a => a.pause());
   const v = V[location.hash.slice(1)] ? location.hash.slice(1) : "home";

@@ -4,7 +4,8 @@ import { timingSafeEqual, createHash } from "node:crypto";
 import { DEFAULT_EVENTS } from "../public/js/content.js";
 
 if (!process.env.DATABASE_URL) console.warn("DATABASE_URL is not set");
-export const sql = neon(process.env.DATABASE_URL || "postgres://missing");
+export let sql = neon(process.env.DATABASE_URL || "postgres://missing");
+export const _useSqlForTests = f => { sql = f; };
 
 let ready = null;
 /** Creates the tables on first use and loads the built-in events if the table is empty. */
@@ -34,6 +35,22 @@ export function ensureSchema() {
       user_agent text,
       created_at timestamptz NOT NULL DEFAULT now())`;
     await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS video_completed_at timestamptz`;
+    await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS first_name text`;
+    await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS surname text`;
+    await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS email text`;
+    await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS department text`;
+    await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_room text`;
+    await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS raa_no text`;
+    // RA&A induction numbers: one per person (by email). 1–3 are reserved by name; others start at 4.
+    await sql`CREATE SEQUENCE IF NOT EXISTS raa_no_seq START 4 MINVALUE 4`;
+    await sql`CREATE TABLE IF NOT EXISTS raa_numbers (
+      num int PRIMARY KEY,
+      reserved boolean NOT NULL DEFAULT false,
+      first_name text,
+      surname text,
+      email text UNIQUE,
+      claimed_at timestamptz)`;
+    await sql`INSERT INTO raa_numbers (num, reserved) VALUES (1, true), (2, true), (3, true) ON CONFLICT (num) DO NOTHING`;
     await sql`CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created_at DESC)`;
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM events`;
     if (n === 0) await seedEvents();
@@ -75,3 +92,30 @@ export function fail(res, err) {
 }
 
 export const clean = (v, max = 120) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+
+export const raaNo = n => "RAA-" + String(n).padStart(3, "0");
+const key = v => String(v || "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/** Gives a person their RA&A number: the one they already have (same email),
+ *  a reserved one (1–3) whose name matches, or the next free number from 4. */
+export async function allocateNumber(first, surname, email) {
+  const em = key(email);
+  const [have] = await sql`SELECT num FROM raa_numbers WHERE email = ${em}`;
+  if (have) return have.num;
+  const [res] = await sql`UPDATE raa_numbers SET email = ${em}, claimed_at = now()
+    WHERE num = (SELECT num FROM raa_numbers WHERE reserved AND email IS NULL
+                 AND lower(regexp_replace(trim(first_name), '\s+', ' ', 'g')) = ${key(first)}
+                 AND lower(regexp_replace(trim(surname), '\s+', ' ', 'g')) = ${key(surname)}
+                 ORDER BY num LIMIT 1)
+      AND email IS NULL RETURNING num`;
+  if (res) return res.num;
+  for (let i = 0; i < 3; i++) {
+    const [{ n }] = await sql`SELECT nextval('raa_no_seq')::int AS n`;
+    const [ins] = await sql`INSERT INTO raa_numbers (num, email, first_name, surname, claimed_at)
+      VALUES (${n}, ${em}, ${clean(first)}, ${clean(surname)}, now()) ON CONFLICT DO NOTHING RETURNING num`;
+    if (ins) return ins.num;
+    const [again] = await sql`SELECT num FROM raa_numbers WHERE email = ${em}`;  // same person, two taps at once
+    if (again) return again.num;
+  }
+  throw new Error("Could not allocate an RA&A number");
+}
