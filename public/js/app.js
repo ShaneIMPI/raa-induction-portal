@@ -47,7 +47,7 @@ function chrome() {
   $("bar").hidden = online && SITE.live;
   $("hEvent").textContent = e ? `${tr(e.name)} — ${tr(e.venue)}, ${tr(e.city)}` : "";
   $("hSub").textContent = e ? `${t("sub")} · ${e.dates}` : t("sub");
-  $("nHome").textContent = t("navHome"); $("nInd").textContent = t("navInd"); $("nCard").textContent = t("navCard"); $("nBuddy").textContent = t("navBuddy"); $("nAdmin").textContent = t("navAdmin");
+  $("nHome").textContent = t("navHome"); $("nInd").textContent = t("navInd"); $("nCard").textContent = t("navCard"); $("nBuddy").textContent = t("navBuddy"); $("nPlans").textContent = t("navPlans"); $("nAdmin").textContent = t("navAdmin");
   $("lLang").textContent = t("language"); $("lEv").textContent = t("event");
   $("langSel").innerHTML = LANGS.map(l => `<option value="${l.code}"${l.code === S.lang ? " selected" : ""}>${l.label}</option>`).join("");
   $("evSel").innerHTML = events.map(x => `<option value="${esc(x.id)}"${x.id === S.ev ? " selected" : ""}>${tx(x.name)}</option>`).join("");
@@ -66,15 +66,30 @@ function selectEvent(id) {
 const lvlCards = () => `<div class="lvls">${COMPANY.alertLevels.map(l => `<div class="lv"><div class="${l.k}">${l.k} – ${tx(l.name)}<small>${tx(l.sub)}</small></div><div><span class="small muted">${t("triggers")}: ${tx(l.trig)}</span>${list(l.act)}</div></div>`).join("")}</div>`;
 
 function areaRow(e) { return (e.areas || []).find(a => tr(a[0]) === tr(findArea(e)?.[0])); }
-function findArea(e) { const i = S.worker.areaIdx; return i == null || i === "" ? null : (e.areas || [])[+i]; }
+function findArea(e, idx = S.worker.areaIdx) { return idx == null || idx === "" ? null : (e.areas || [])[+idx]; }
+const sheetFig = (e, code, mine) => { const sh = (e.sheets || []).find(x => x[0] === code); if (!sh) return "";
+  return `<a class="sheet${mine ? " mine" : ""}" href="${esc(sh[1])}.jpg" target="_blank" rel="noopener"><img src="${esc(sh[1])}-view.jpg" alt="${esc(sh[0])} ${tx(sh[2])}" loading="lazy"><span><b class="ltr">${esc(sh[0])} · ${tx(sh[2])}</b><span style="padding:0;background:none">${t("tapZoom")}</span></span></a>`; };
+function sheetsBlock(e, a) {
+  if (!(e.sheets || []).length) return "";
+  const mine = a ? (a[4] || []) : (e.areas || []).length ? [] : e.sheets.map(x => x[0]);
+  let h = "";
+  if (mine.length) h += `<h3 style="margin-top:20px">${(e.areas || []).length ? t("mySheet") : t("mySheets")}</h3><p class="small">${t("sheetHow")}</p><div class="sheets${mine.length > 1 ? " two" : ""}">${mine.map(c => sheetFig(e, c, !!a)).join("")}</div>`;
+  const rest = e.sheets.filter(x => !mine.includes(x[0]));
+  if (rest.length) h += mine.length ? `<details class="more"><summary>${t("allSheets")} (${rest.length})</summary><div class="sheets">${rest.map(x => sheetFig(e, x[0])).join("")}</div></details>`
+    : `<h3 style="margin-top:20px">${t("allSheets")}</h3><p class="small">${t("sheetHow")}</p><div class="sheets two">${rest.map(x => sheetFig(e, x[0])).join("")}</div>`;
+  return h;
+}
 
-function evacBlock(e, { compact = false } = {}) {
-  const a = findArea(e);
+function evacBlock(e, { compact = false, idx } = {}) {
+  const a = idx === undefined ? findArea(e) : findArea(e, idx);
   let h = "";
   if (a) h += `<div class="myap"><div><b>${t("yourArea")}</b><span style="font-size:17px">${tx(a[0])}</span></div><div><b>${t("primaryAP")}</b><span class="ltr">${esc(a[1])}</span></div><div><b>${t("altAP")}</b><span class="ltr">${esc(a[2])}</span></div></div><div class="rule"><b>${t("aerial")}:</b> ${tx(a[3])}</div>`;
   if (compact) return h;
   if (e.shelterRule !== false) h += `<div class="rule">${tx(COMPANY.goldenRule)}</div>`;
   h += `<p>${tx(e.shelterNote)}</p>`;
+  if (e.shelters?.length) h += `<h3 style="margin-top:20px">${t("shelterTitle")}</h3><table class="stack"><thead><tr><th>${t("shelterArea")}</th><th>${t("shelterType")}</th></tr></thead><tbody>${e.shelters.map(r => `<tr><td><b>${tx(r[0])}</b></td><td>${r[1] === 1 ? `<b>${t("shelterP")}</b>` : t("shelterS")}</td></tr>`).join("")}</tbody></table>`;
+  h += sheetsBlock(e, a);
+  if (e.routes?.length) h += `<h3 style="margin-top:20px">${t("routesTitle")}</h3>${list(e.routes)}`;
   if (e.maps?.length) h += `<h3 style="margin-top:20px">${t("mapsTitle")}</h3><div class="maps">${e.maps.map(m => `<a href="${esc(m[0])}" target="_blank" rel="noopener"><img src="${esc(m[0])}" alt="${tx(m[1])}" loading="lazy"><span>${tx(m[1])} · ${t("openMap")}</span></a>`).join("")}</div>`;
   if (e.planPdf) h += `<p><a class="btn ghost" href="${esc(e.planPdf)}" target="_blank" rel="noopener" download>📄 ${t("a3Plan")}</a></p>`;
   h += `<p class="small muted">${tx(e.mapNote)}</p>`;
@@ -398,6 +413,7 @@ function vCard() {
    </div>
   </div>
   ${r.raa_no ? `<div class="card noprint" style="margin-top:18px"><h2>${t("bYourBuddies")}</h2><p class="small muted">${tx(COMPANY.buddy.example)}</p><div id="cardBud">${online ? "…" : `<p class="muted">${t("bOffline")}</p>`}</div></div>` : ""}
+  ${(e.sheets || []).length ? `<div class="card noprint" style="margin-top:18px">${sheetsBlock(e, a).replace(/<details[\s\S]*<\/details>/, "")}<p style="margin-top:12px"><a class="btn ghost" href="#plans">${t("navPlans")} →</a></p></div>` : ""}
   <div class="nav2 noprint"><button class="ghost" id="pr">${t("print")}</button><button class="red" id="dn">${t("done")}</button></div>`;
   $("pr").onclick = () => { try { window.print(); } catch { } };
   if (online && r.raa_no && r.email) fetchBuddies(r.raa_no, r.email).then(d => {
@@ -562,7 +578,13 @@ function editEvent(e, isNew) {
 }
 
 /* ----------------------------------------------------------------- router */
-const V = { home: vHome, induction: vInduction, card: vCard, buddy: vBuddy, admin: vAdmin };
+function vPlans() {
+  const e = ev();
+  const idx = S.worker.areaIdx != null && S.worker.areaIdx !== "" ? S.worker.areaIdx : (S.last && S.last.eventId === e.id ? S.last.areaIdx : "");
+  app.innerHTML = `<div class="card"><h1>${t("navPlans")}</h1><p class="muted" style="margin-top:0">${tx(e.name)} · ${tx(e.venue)}</p><p>${t("plansIntro")}</p>
+    ${(e.areas || []).length && (idx === "" || idx == null) ? `<p class="small muted">${t("plansPick")}</p>` : ""}${evacBlock(e, { idx })}</div>`;
+}
+const V = { home: vHome, induction: vInduction, card: vCard, buddy: vBuddy, plans: vPlans, admin: vAdmin };
 function render() {
   if (!events.length) return;  // still loading; boot() renders once events arrive
   document.querySelectorAll("audio").forEach(a => a.pause());

@@ -113,7 +113,13 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;
 .myap b{display:block;font-size:13px;color:#c9d3ee;font-weight:600}.myap span{font-size:22px;font-weight:800}
 .maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .maps a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.maps img{width:100%;height:auto;display:block}.maps span{display:block;padding:8px 10px;font-size:13.5px;color:#101a33;background:#eef1f7}
+.maps img{width:100%;height:auto;display:block}
+.sheets{display:grid;gap:14px}.sheets.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.sheet{display:block;text-decoration:none;border:2px solid #1f7a3a;border-radius:12px;overflow:hidden;background:#fff}
+.sheet img{width:100%;height:auto;display:block}.sheet span{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:9px 12px;font-size:14px;color:#0b2a14;background:#e3f3e7}
+.sheet span b{font-weight:800}.sheet.mine{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+details.more{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}details.more summary{cursor:pointer;font-weight:700;min-height:32px}
+details.more .sheets{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.maps span{display:block;padding:8px 10px;font-size:13.5px;color:#101a33;background:#eef1f7}
 .q{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:12px}
 .q label.o{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:16px;padding:9px;border-radius:8px;cursor:pointer;margin:4px 0}
 .q label.o input{width:20px;height:20px;margin-top:2px;flex:none}
@@ -141,7 +147,7 @@ dialog::backdrop{background:#0008}
   </div>
 </header>
 <nav class="noprint"><div class="wrap">
-  <a href="#home" data-v="home" id="nHome">Home</a><a href="#induction" data-v="induction" id="nInd">Induction</a><a href="#card" data-v="card" id="nCard">My card</a><a href="#buddy" data-v="buddy" id="nBuddy">My buddies</a><a href="#admin" data-v="admin" id="nAdmin">Admin</a>
+  <a href="#home" data-v="home" id="nHome">Home</a><a href="#induction" data-v="induction" id="nInd">Induction</a><a href="#card" data-v="card" id="nCard">My card</a><a href="#buddy" data-v="buddy" id="nBuddy">My buddies</a><a href="#plans" data-v="plans" id="nPlans">Evacuation plans</a><a href="#admin" data-v="admin" id="nAdmin">Admin</a>
   <span class="sp"></span>
   <label for="langSel" class="small muted" style="margin:0" id="lLang">Language</label><select id="langSel"></select>
   <label for="evSel" class="small muted" style="margin:0" id="lEv">Event</label><select id="evSel"></select>
