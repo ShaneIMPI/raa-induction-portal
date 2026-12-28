@@ -1,6 +1,8 @@
 // GET /api/numbers  -> the reserved RA&A numbers 001–003 and who holds them (admin)
 // PUT /api/numbers  -> { num, first_name, surname } set the name a reserved number is kept for (admin)
-//                      { num, release: true } frees a reserved number that was claimed, so it can be claimed again
+//                      { num, release: true } releases any issued number (e.g. after a test): deletes that person's
+//                      induction records, frees a reserved number (1–3) or removes any other number, and restarts the
+//                      counter after the highest number still issued, so released numbers at the end are given out again
 import { sql, ensureSchema, isAdmin, send, fail, clean, raaNo } from "./_lib.js";
 
 export default async function handler(req, res) {
@@ -13,9 +15,19 @@ export default async function handler(req, res) {
       return send(res, 200, { reserved: rows.map(r => ({ ...r, no: raaNo(r.num) })), lastIssued: last > 3 ? raaNo(last) : null });
     }
     if (req.method === "PUT") {
-      const b = req.body || {}; const num = parseInt(b.num, 10);
+      const b = req.body || {}; const num = parseInt(String(b.num ?? "").replace(/\D/g, ""), 10);
+      if (b.release) {
+        if (!num) return send(res, 400, { error: "Number required" });
+        const [row] = await sql`SELECT num, email, reserved FROM raa_numbers WHERE num = ${num}`;
+        if (!row || !row.email) return send(res, 404, { error: raaNo(num) + " is not issued" });
+        const deleted = await sql`DELETE FROM inductions WHERE lower(email) = ${row.email} RETURNING id`;
+        if (row.reserved) await sql`UPDATE raa_numbers SET email = NULL, claimed_at = NULL WHERE num = ${num}`;
+        else await sql`DELETE FROM raa_numbers WHERE num = ${num}`;
+        const [{ top }] = await sql`SELECT max(num)::int AS top FROM raa_numbers WHERE NOT reserved`;
+        if (top) await sql`SELECT setval('raa_no_seq', ${top}, true)`; else await sql`SELECT setval('raa_no_seq', 4, false)`;
+        return send(res, 200, { ok: true, released: raaNo(num), recordsDeleted: deleted.length, next: raaNo(top ? top + 1 : 4) });
+      }
       if (![1, 2, 3].includes(num)) return send(res, 400, { error: "Only RAA-001 to RAA-003 are reserved" });
-      if (b.release) { await sql`UPDATE raa_numbers SET email = NULL, claimed_at = NULL WHERE num = ${num} AND reserved`; return send(res, 200, { ok: true }); }
       const [row] = await sql`UPDATE raa_numbers SET first_name = ${clean(b.first_name, 60)}, surname = ${clean(b.surname, 60)} WHERE num = ${num} AND reserved RETURNING num`;
       return row ? send(res, 200, { ok: true }) : send(res, 404, { error: "Not found" });
     }
