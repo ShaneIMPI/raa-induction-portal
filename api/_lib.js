@@ -50,7 +50,11 @@ export function ensureSchema() {
       surname text,
       email text UNIQUE,
       claimed_at timestamptz)`;
-    await sql`INSERT INTO raa_numbers (num, reserved) VALUES (1, true), (2, true), (3, true) ON CONFLICT (num) DO NOTHING`;
+    // RAA-001 to RAA-003 are kept for the RA&A leadership. A name already changed in Admin is kept.
+    await sql`INSERT INTO raa_numbers (num, reserved, first_name, surname)
+      VALUES (1, true, 'Peter', 'Hall'), (2, true, 'Sabrina', 'Bennai'), (3, true, 'Richard', 'Bshara')
+      ON CONFLICT (num) DO UPDATE SET first_name = COALESCE(NULLIF(raa_numbers.first_name, ''), EXCLUDED.first_name),
+                                      surname = COALESCE(NULLIF(raa_numbers.surname, ''), EXCLUDED.surname)`;
     await sql`CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created_at DESC)`;
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM events`;
     if (n === 0) await seedEvents();
@@ -104,8 +108,8 @@ export async function allocateNumber(first, surname, email) {
   if (have) return have.num;
   const [res] = await sql`UPDATE raa_numbers SET email = ${em}, claimed_at = now()
     WHERE num = (SELECT num FROM raa_numbers WHERE reserved AND email IS NULL
-                 AND lower(regexp_replace(trim(first_name), '\s+', ' ', 'g')) = ${key(first)}
-                 AND lower(regexp_replace(trim(surname), '\s+', ' ', 'g')) = ${key(surname)}
+                 AND lower(regexp_replace(trim(first_name), '[[:space:]]+', ' ', 'g')) = ${key(first)}
+                 AND lower(regexp_replace(trim(surname), '[[:space:]]+', ' ', 'g')) = ${key(surname)}
                  ORDER BY num LIMIT 1)
       AND email IS NULL RETURNING num`;
   if (res) return res.num;

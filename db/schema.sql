@@ -48,7 +48,9 @@ CREATE TABLE IF NOT EXISTS raa_numbers (
   email       text UNIQUE,
   claimed_at  timestamptz
 );
-INSERT INTO raa_numbers (num, reserved) VALUES (1, true), (2, true), (3, true) ON CONFLICT (num) DO NOTHING;
+INSERT INTO raa_numbers (num, reserved, first_name, surname)
+  VALUES (1, true, 'Peter', 'Hall'), (2, true, 'Sabrina', 'Bennai'), (3, true, 'Richard', 'Bshara')
+  ON CONFLICT (num) DO NOTHING;
 
 CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created_at DESC);
 
