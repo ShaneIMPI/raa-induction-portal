@@ -25,11 +25,11 @@ export default async function handler(req, res) {
     }
     if (req.method === "GET") {
       if (!isAdmin(req)) return send(res, 401, { error: "Admin key required" });
-      const rows = await sql`SELECT r.num, i.name, i.mobile, i.department, i.hotel_room, i.employer
+      const rows = await sql`SELECT r.num, i.name, i.mobile, i.department, i.hotel_name, i.hotel_room, i.employer
         FROM raa_numbers r
-        LEFT JOIN LATERAL (SELECT name, mobile, department, hotel_room, employer FROM inductions WHERE lower(email) = r.email ORDER BY created_at DESC LIMIT 1) i ON true
+        LEFT JOIN LATERAL (SELECT name, mobile, department, hotel_name, hotel_room, employer FROM inductions WHERE lower(email) = r.email ORDER BY created_at DESC LIMIT 1) i ON true
         WHERE r.email IS NOT NULL ORDER BY r.num`;
-      const list = rows.map((r, k) => ({ no: raaNo(r.num), name: r.name, mobile: r.mobile, department: r.department, hotel_room: r.hotel_room, employer: r.employer,
+      const list = rows.map((r, k) => ({ no: raaNo(r.num), name: r.name, mobile: r.mobile, department: r.department, hotel_name: r.hotel_name, hotel_room: r.hotel_room, employer: r.employer,
         before: k > 0 ? raaNo(rows[k - 1].num) : "", after: k < rows.length - 1 ? raaNo(rows[k + 1].num) : "" }));
       return send(res, 200, { list });
     }

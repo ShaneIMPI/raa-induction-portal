@@ -76,9 +76,11 @@ function evacBlock(e, { compact = false } = {}) {
   if (e.shelterRule !== false) h += `<div class="rule">${tx(COMPANY.goldenRule)}</div>`;
   h += `<p>${tx(e.shelterNote)}</p>`;
   if (e.maps?.length) h += `<h3 style="margin-top:20px">${t("mapsTitle")}</h3><div class="maps">${e.maps.map(m => `<a href="${esc(m[0])}" target="_blank" rel="noopener"><img src="${esc(m[0])}" alt="${tx(m[1])}" loading="lazy"><span>${tx(m[1])} · ${t("openMap")}</span></a>`).join("")}</div>`;
+  if (e.planPdf) h += `<p><a class="btn ghost" href="${esc(e.planPdf)}" target="_blank" rel="noopener" download>📄 ${t("a3Plan")}</a></p>`;
   h += `<p class="small muted">${tx(e.mapNote)}</p>`;
   if (e.areas?.length) h += `<h3 style="margin-top:20px">${t("allAreas")}</h3><div class="scroll"><table class="stack"><thead><tr><th>${t("area")}</th><th>${t("primaryAP")}</th><th>${t("altAP")}</th><th>${t("aerial")}</th></tr></thead><tbody>${e.areas.map(r => `<tr class="${r === a ? "mine" : ""}"><td><b>${tx(r[0])}</b></td><td class="ltr"><b>${esc(r[1])}</b></td><td class="ltr">${esc(r[2])}</td><td>${tx(r[3])}</td></tr>`).join("")}</tbody></table></div>`;
-  h += `<h3 style="margin-top:20px">${t("apTitle")}</h3><table class="stack"><thead><tr><th>${t("point")}</th><th>${t("location")}</th><th>${t("serves")}</th></tr></thead><tbody>${e.assembly.map(r => `<tr><td class="ltr"><b>${esc(r[0])}</b></td><td>${ph(r[1])}</td><td>${tx(r[2])}</td></tr>`).join("")}</tbody></table>`;
+  h += `<h3 style="margin-top:20px">${t("apTitle")}</h3><table class="stack"><thead><tr><th>${t("point")}</th><th>${t("location")}</th><th>${t("serves")}</th>${e.assembly.some(r => r[3]) ? `<th>${t("apStatus")}</th>` : ""}</tr></thead><tbody>${e.assembly.map(r => `<tr class="${/^Do not use/.test(tr(r[3] || "")) ? "apx" : ""}"><td class="ltr"><b>${esc(r[0])}</b></td><td>${ph(r[1])}</td><td>${tx(r[2])}</td>${e.assembly.some(x => x[3]) ? `<td>${r[3] ? tx(r[3]) : ""}</td>` : ""}</tr>`).join("")}</tbody></table>`;
+  if (e.apNote) h += `<div class="rule y">${tx(e.apNote)}</div>`;
   h += `<h3 style="margin-top:20px">${t("hazTitle")}</h3>${list(e.hazards || [])}`;
   return h;
 }
@@ -105,7 +107,7 @@ function modules() {
     { k: "m_escal", html: () => `<h2>${t("m_escal")}</h2><div class="flow">${COMPANY.escalation.map((s, i) => `<div><b>${i + 1}. ${tx(s[0])}</b><span class="small">${tx(s[1])}</span></div>`).join("")}</div>
       <h3 style="margin-top:22px">${t("ladder")}</h3><table class="stack"><thead><tr><th>${t("level")}</th><th>${t("role")}</th><th>${t("resp")}</th></tr></thead><tbody>${COMPANY.ladder.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${tx(r[1])}</td><td>${tx(r[2])}</td></tr>`).join("")}</tbody></table>
       <div class="rule">${t("directLine", { c: tx(e.control) })}</div>` },
-    { k: "m_emerg", html: () => `<h2>${t("m_emerg")}</h2><div class="rule">${tx(COMPANY.goldenRule)}</div><div class="grid2">${COMPANY.emergency.map(c => `<div class="card"><h3>${tx(c.t)}</h3>${list(c.items)}</div>`).join("")}</div>` },
+    { k: "m_emerg", html: () => `<h2>${t("m_emerg")}</h2><div class="rule">${tx(COMPANY.goldenRule)}</div>${COMPANY.securityUpdate ? `<div class="card upd"><h3>⚠️ ${tx(COMPANY.securityUpdate.title)}</h3>${list(COMPANY.securityUpdate.items)}</div>` : ""}<div class="grid2">${COMPANY.emergency.map(c => `<div class="card"><h3>${tx(c.t)}</h3>${list(c.items)}</div>`).join("")}</div>` },
     { k: "m_evac", html: () => `<h2>${t("m_evac")} — ${tx(e.venue)}</h2>${evacBlock(e)}` },
     { k: "m_contacts", html: () => `<h2>${t("contactsTitle")}</h2><table class="stack"><thead><tr><th>${t("who")}</th><th>${t("number")}</th><th>${t("notes")}</th></tr></thead><tbody>${e.contacts.map(c => `<tr><td>${tx(c[0])}</td><td class="ltr"><b>${ph(c[1])}</b></td><td>${ph(c[2])}</td></tr>`).join("")}</tbody></table><p class="small muted">${t("verifyNote")}</p><h3 style="margin-top:20px">${t("legalTitle")}</h3>${list(COMPANY.legal)}` },
     { k: "m_quiz", kind: "quiz" },
@@ -166,7 +168,7 @@ function vInduction() {
 
 /* voice-over player for the current page, in the chosen language */
 function voiceSrc(k) {
-  const f = VOICE.pages[k]; if (!f || !VOICE.langs.includes(S.lang) || (VOICE.waiting || []).includes(k)) return null;
+  const f = VOICE.pages[k]; if (!f || !VOICE.langs.includes(S.lang) || (VOICE.waiting || []).some(w => w === k || w === `${S.ev}/${k}`)) return null;
   if (f.startsWith("event/")) return VOICE.events.includes(S.ev) ? `/audio/${S.lang}/${S.ev}/${f.slice(6)}.mp3` : null;
   return `/audio/${S.lang}/${f}.mp3`;
 }
@@ -175,19 +177,20 @@ function voiceBar(k) {
   return `<div class="vo"><span>🔊 ${t("listen")}</span><audio id="voA" controls preload="auto" src="${src}"></audio><label class="voauto"><input type="checkbox" id="voAuto"${S.voiceAuto ? " checked" : ""}> ${t("autoPlay")}</label></div>`;
 }
 
-const FIELDS = ["first", "surname", "mobile", "email", "department", "hotel", "employer", "role", "workstream", "area", "supervisor", "accred"];
-const LABEL = k => t(k === "mobile" ? "f_contact" : "f_" + k);
+const FIELDS = ["first", "surname", "mobile", "email", "department", "hotelName", "hotel", "employer", "role", "workstream", "area", "supervisor", "accred"];
+const LABEL = k => t(k === "mobile" ? "f_contact" : k === "area" ? "workArea" : "f_" + k);
 function renderDetails(box) {
   const e = ev(), w = S.worker;
   const fld = k => {
     if (k === "workstream") return `<select id="f_${k}"><option value="">${t("select")}</option>${e.workstreams.map((x, i) => `<option value="${i}"${String(w.workstream) === String(i) ? " selected" : ""}>${tx(x[0])}</option>`).join("")}</select>`;
+    if (k === "area" && !(e.areas || []).length) return `<input id="f_area" type="text" value="${esc(w.areaText || "")}" placeholder="${t("areaPh")}" maxlength="120" required>`;
     if (k === "area") return `<select id="f_${k}"><option value="">${t("select")}</option>${e.areas.map((x, i) => `<option value="${i}"${String(w.areaIdx) === String(i) ? " selected" : ""}>${tx(x[0])}</option>`).join("")}</select>`;
     const type = k === "mobile" ? "tel" : k === "email" ? "email" : "text";
     const ac = { first: "given-name", surname: "family-name", mobile: "tel", email: "email" }[k] || "off";
     const ph = k === "mobile" ? ` placeholder="+966 5X XXX XXXX" dir="ltr"` : k === "email" ? ` dir="ltr"` : "";
     return `<input id="f_${k}" type="${type}" value="${esc(w[k] || "")}" autocomplete="${ac}" maxlength="${k === "email" ? 160 : 120}"${ph} required>`;
   };
-  const keys = FIELDS.filter(k => k !== "area" || (e.areas || []).length);
+  const keys = FIELDS;
   box.innerHTML = `<h2>${t("m_details")}</h2><p class="muted">${t("detailsIntro")}</p>
     <form class="form" onsubmit="return false">${keys.map(k => `<div><label for="f_${k}">${LABEL(k)}${k === "accred" ? "" : ' <span class="req">*</span>'}</label>${fld(k)}</div>`).join("")}</form>
     ${online ? "" : `<p class="small muted" style="margin-top:14px">${t("testNote")}</p>`}`;
@@ -197,7 +200,7 @@ function saveDetails() {
   for (const k of FIELDS) {
     const el = $("f_" + k); if (!el) continue;
     const v = el.value.trim();
-    if (k === "area") w.areaIdx = v; else w[k] = v;
+    if (k === "area") { if ((e.areas || []).length) w.areaIdx = v; else w.areaText = v; } else w[k] = v;
     if (k !== "accred" && !v) miss.push(LABEL(k));
   }
   if (miss.length) { msg(t("missingTitle"), `${t("missingMsg")} ${miss.map(esc).join(", ")}`); return false; }
@@ -206,7 +209,7 @@ function saveDetails() {
   if (w.mobile.replace(/\D/g, "").length < 7) { msg(t("checkTitle"), t("badMobile")); return false; }
   w.name = `${w.first} ${w.surname}`.replace(/\s+/g, " ").trim();
   w.workstreamName = tr(e.workstreams[+w.workstream]?.[0]) && e.workstreams[+w.workstream][0][0];
-  w.areaName = w.areaIdx !== "" && w.areaIdx != null ? e.areas[+w.areaIdx]?.[0]?.[0] || "" : "";
+  w.areaName = (e.areas || []).length ? (w.areaIdx !== "" && w.areaIdx != null ? e.areas[+w.areaIdx]?.[0]?.[0] || "" : "") : (w.areaText || "").trim();
   S.worker = w; return true;
 }
 
@@ -274,7 +277,7 @@ async function submit() {
   const e = ev(), w = S.worker;
   let sig = ""; try { sig = $("sig").toDataURL("image/png"); } catch { }
   const body = {
-    event_id: e.id, name: w.name, first_name: w.first, surname: w.surname, email: w.email, department: w.department, hotel_room: w.hotel,
+    event_id: e.id, name: w.name, first_name: w.first, surname: w.surname, email: w.email, department: w.department, hotel_room: w.hotel, hotel_name: w.hotelName,
     employer: w.employer, role: w.role,
     workstream: w.workstreamName || "", work_area: w.areaName || "", language: S.lang,
     supervisor: w.supervisor, mobile: w.mobile, accred: w.accred || "", score: S.score, signature: sig, video_completed_at: S.videoDoneAt
@@ -308,10 +311,11 @@ function vCard() {
    <div class="cert"><div class="top"><div><b class="ltr" style="font:800 22px var(--f)">RA<span style="color:var(--red)">&amp;</span>A</b> · ${t("certificate")}</div><span class="tag">${t("complete")}</span></div>
     <div style="padding:20px">${r.raa_no ? `<div class="raano"><span>${t("raaNo")}</span><b class="ltr">${esc(r.raa_no)}</b></div>` : ""}<h2 style="margin-bottom:4px">${esc(r.name)}</h2><p class="muted" style="margin-top:0">${esc(r.role)} · ${esc(r.employer)}</p>
     <table><tbody>
-     ${r.department ? `<tr><td>${t("f_department")}</td><td>${esc(r.department)}</td></tr>` : ""}${r.hotel_room ? `<tr><td>${t("f_hotel")}</td><td class="ltr">${esc(r.hotel_room)}</td></tr>` : ""}
+     ${r.department ? `<tr><td>${t("f_department")}</td><td>${esc(r.department)}</td></tr>` : ""}${r.hotel_name || r.hotel_room ? `<tr><td>${t("f_hotelName")}</td><td>${esc(r.hotel_name || "")}${r.hotel_room ? ` · ${t("f_hotel")}: <span class="ltr">${esc(r.hotel_room)}</span>` : ""}</td></tr>` : ""}
+     ${r.work_area ? `<tr><td>${t("workArea")}</td><td>${a ? tx(a[0]) : esc(r.work_area)}</td></tr>` : ""}
      <tr><td>${t("event")}</td><td><b>${tx(e.name)}</b><br>${tx(e.venue)}</td></tr>
      <tr><td>${t("f_workstream")}</td><td>${esc(r.workstream)}</td></tr>
-     ${a ? `<tr><td>${t("yourArea")}</td><td>${tx(a[0])}</td></tr><tr><td>${t("primaryAP")}</td><td><b class="ltr">${esc(a[1])}</b> · ${t("altAP")}: <span class="ltr">${esc(a[2])}</span></td></tr>` : ""}
+     ${a ? `<tr><td>${t("primaryAP")}</td><td><b class="ltr">${esc(a[1])}</b> · ${t("altAP")}: <span class="ltr">${esc(a[2])}</span></td></tr>` : ""}
      <tr><td>${t("recordId")}</td><td class="ltr"><b>${esc(r.id)}</b></td></tr><tr><td>${t("completed")}</td><td class="ltr">${esc(new Date(r.created_at).toLocaleString())}</td></tr><tr><td>${t("score")}</td><td>${esc(r.score)}%</td></tr>${r.video_completed_at ? `<tr><td>${t("videoAt")}</td><td class="ltr">${esc(new Date(r.video_completed_at).toLocaleString())}</td></tr>` : ""}
     </tbody></table>${r.signature ? `<img src="${r.signature}" alt="Signature" style="max-width:220px;height:auto;margin-top:10px;background:#fff;border-radius:6px">` : ""}</div></div>
    <div class="pocket"><div class="t">${t("pocket")} — ${tx(e.name)}</div>
@@ -366,7 +370,7 @@ async function vAdmin() {
   app.innerHTML = `<div dir="ltr"><h1>Admin — ${esc(tr(e.name))}</h1><p class="muted">${online ? "Connected to the Neon database." : "Offline test mode — records live in this page only."}</p>
     <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Induction register <span class="muted" id="cnt"></span></h2>
      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="srch" placeholder="Search name, number, email, room" style="width:220px"><button class="ghost" id="csv">Download CSV</button><button class="ghost" id="cpy">Copy CSV</button><button class="ghost" id="rf">Refresh</button></div></div>
-     <div class="scroll" style="margin-top:12px"><table class="stack" id="regT"><thead><tr><th>RA&amp;A no.</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Hotel room</th><th>Employer</th><th>Role</th><th>Workstream</th><th>Area</th><th>Lang</th><th>Date / time</th><th>Score</th><th>Record ID</th><th></th></tr></thead><tbody><tr><td colspan="15">Loading…</td></tr></tbody></table></div></div>
+     <div class="scroll" style="margin-top:12px"><table class="stack" id="regT"><thead><tr><th>RA&amp;A no.</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Hotel</th><th>Room</th><th>Employer</th><th>Role</th><th>Workstream</th><th>Area</th><th>Lang</th><th>Date / time</th><th>Score</th><th>Record ID</th><th></th></tr></thead><tbody><tr><td colspan="16">Loading…</td></tr></tbody></table></div></div>
     ${online ? `<div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Work buddy list <span class="muted" id="bcnt"></span></h2><button class="ghost" id="bcsv">Download buddy list CSV</button></div>
       <p class="muted">Each person is buddied with the numbers just before and after theirs, across all events. Unissued reserved numbers are skipped.</p><div class="scroll" id="blist">Loading…</div></div>` : ""}
     ${online ? `<div class="card" style="margin-top:18px"><h2>Reserved numbers</h2><p class="muted">RAA-001 to RAA-003 are kept for the people named here. When a person with that first name and surname does the induction, they get the number. Everyone else is numbered from RAA-004 in the order they finish. Enter the names before these people do their induction. A person keeps one number for all events (matched by email).</p><div id="resv">Loading…</div></div>` : ""}
@@ -376,9 +380,9 @@ async function vAdmin() {
   let rows = [];
   const draw = () => {
     const q = ($("srch").value || "").toLowerCase();
-    const f = rows.filter(r => [r.id, r.raa_no, r.name, r.email, r.department, r.hotel_room, r.employer].join(" ").toLowerCase().includes(q));
+    const f = rows.filter(r => [r.id, r.raa_no, r.name, r.email, r.department, r.hotel_name, r.hotel_room, r.work_area, r.employer].join(" ").toLowerCase().includes(q));
     $("cnt").textContent = `(${f.length})`;
-    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.raa_no || "")}</b></td><td><b>${esc(r.name)}</b></td><td>${esc(r.email || "")}</td><td>${esc(r.mobile || "")}</td><td>${esc(r.department || "")}</td><td>${esc(r.hotel_room || "")}</td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td class="small">${esc(r.id)}</td><td><button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="15" class="muted">No inductions yet for this event.</td></tr>`;
+    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.raa_no || "")}</b></td><td><b>${esc(r.name)}</b></td><td>${esc(r.email || "")}</td><td>${esc(r.mobile || "")}</td><td>${esc(r.department || "")}</td><td>${esc(r.hotel_name || "")}</td><td>${esc(r.hotel_room || "")}</td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td class="small">${esc(r.id)}</td><td><button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="16" class="muted">No inductions yet for this event.</td></tr>`;
     app.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
       if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm delete"; b.classList.add("red"); return; }
       try { if (online) await api("/api/inductions?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE" }); else memRegister.splice(memRegister.findIndex(r => r.id === b.dataset.del), 1); load(); } catch (err) { msg("Delete failed", esc(err.message)); }
@@ -414,17 +418,17 @@ async function vAdmin() {
     if (!online) return;
     try {
       blist = (await api("/api/buddy")).list; $("bcnt").textContent = `(${blist.length})`;
-      $("blist").innerHTML = blist.length ? `<table class="stack"><thead><tr><th>RA&amp;A no.</th><th>Name</th><th>Contact</th><th>Department</th><th>Hotel room</th><th>Buddy before</th><th>Buddy after</th></tr></thead><tbody>${blist.map(b => `<tr><td style="white-space:nowrap"><b>${esc(b.no)}</b></td><td>${esc(b.name || "")}</td><td>${esc(b.mobile || "")}</td><td>${esc(b.department || "")}</td><td>${esc(b.hotel_room || "")}</td><td style="white-space:nowrap">${esc(b.before || "—")}</td><td style="white-space:nowrap">${esc(b.after || "next to finish")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No numbers issued yet.</p>`;
+      $("blist").innerHTML = blist.length ? `<table class="stack"><thead><tr><th>RA&amp;A no.</th><th>Name</th><th>Contact</th><th>Department</th><th>Hotel</th><th>Buddy before</th><th>Buddy after</th></tr></thead><tbody>${blist.map(b => `<tr><td style="white-space:nowrap"><b>${esc(b.no)}</b></td><td>${esc(b.name || "")}</td><td>${esc(b.mobile || "")}</td><td>${esc(b.department || "")}</td><td>${esc([b.hotel_name, b.hotel_room].filter(Boolean).join(", room "))}</td><td style="white-space:nowrap">${esc(b.before || "—")}</td><td style="white-space:nowrap">${esc(b.after || "next to finish")}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No numbers issued yet.</p>`;
     } catch (err) { $("blist").textContent = "Could not load the buddy list: " + err.message; }
   };
   loadBud();
-  $("bcsv").onclick = () => { const h = ["RA&A no.", "Name", "Contact number", "Department", "Hotel room", "Employer", "Buddy before", "Buddy after"]; const k = ["no", "name", "mobile", "department", "hotel_room", "employer", "before", "after"];
+  $("bcsv").onclick = () => { const h = ["RA&A no.", "Name", "Contact number", "Department", "Hotel name", "Hotel room", "Employer", "Buddy before", "Buddy after"]; const k = ["no", "name", "mobile", "department", "hotel_name", "hotel_room", "employer", "before", "after"];
     const c = [h, ...blist.map(r => k.map(x => r[x] ?? ""))].map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + c], { type: "text/csv;charset=utf-8" })); a.download = "raa-work-buddy-list.csv"; a.click(); };
   $("srch").oninput = draw; $("rf").onclick = load;
   const csv = () => {
-    const h = ["RA&A no.", "Record ID", "Event", "First name", "Surname", "Name", "Email", "Department", "Hotel room", "Employer", "Role", "Workstream", "Work area", "Language", "Supervisor", "Contact number", "Accreditation", "Date/time", "Video completed", "Trainer", "Score", "Status"];
-    const k = ["raa_no", "id", "event_id", "first_name", "surname", "name", "email", "department", "hotel_room", "employer", "role", "workstream", "work_area", "language", "supervisor", "mobile", "accred", "created_at", "video_completed_at", "trainer", "score", "status"];
+    const h = ["RA&A no.", "Record ID", "Event", "First name", "Surname", "Name", "Email", "Department", "Hotel name", "Hotel room", "Employer", "Role", "Workstream", "Work area", "Language", "Supervisor", "Contact number", "Accreditation", "Date/time", "Video completed", "Trainer", "Score", "Status"];
+    const k = ["raa_no", "id", "event_id", "first_name", "surname", "name", "email", "department", "hotel_name", "hotel_room", "employer", "role", "workstream", "work_area", "language", "supervisor", "mobile", "accred", "created_at", "video_completed_at", "trainer", "score", "status"];
     return [h, ...rows.map(r => k.map(x => x === "trainer" ? "Digital induction (portal)" : x === "status" ? "Complete" : r[x] ?? ""))].map(a => a.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   };
   $("csv").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv()], { type: "text/csv;charset=utf-8" })); a.download = `induction-register-${e.id}.csv`; a.click(); };
