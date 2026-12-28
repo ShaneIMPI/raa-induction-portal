@@ -94,8 +94,8 @@ export const COMPANY = {
 
   escalation: [
     [["Detect & protect", "اكتشف واحمِ", "पहचानें और बचाएं"], ["Warn people nearby, stop your unsafe activity and call the emergency contact. Don't wait for the chain.", "حذّر من حولك، أوقف نشاطك غير الآمن واتصل برقم الطوارئ. لا تنتظر التسلسل الإداري.", "आसपास के लोगों को चेताएं, अपना असुरक्षित काम रोकें और आपातकालीन संपर्क को कॉल करें। चेन का इंतज़ार न करें।"]],
-    [["Report", "أبلغ", "रिपोर्ट करें"], ["Tell your Area Supervisor or the RA&A Safety & Security Officer: exact location, what happened, who is affected, what you did, your callback number.", "أبلغ مشرف المنطقة أو مسؤول السلامة والأمن في RA&A: الموقع الدقيق، ماذا حدث، من المتأثر، ماذا فعلت، ورقمك للتواصل.", "अपने एरिया सुपरवाइज़र या RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर को बताएं: सही जगह, क्या हुआ, कौन प्रभावित है, आपने क्या किया, आपका कॉल-बैक नंबर।"]],
-    [["Verify & classify", "تحقّق وصنّف", "पुष्टि और वर्गीकरण"], ["The Safety & Security Officer checks with the authorised event source, sets L1–L4 and logs the time.", "يتحقق مسؤول السلامة والأمن من المصدر المعتمد للفعالية، ويحدد المستوى L1–L4 ويسجّل الوقت.", "सेफ्टी और सिक्योरिटी ऑफ़िसर अधिकृत इवेंट स्रोत से पुष्टि करता है, L1–L4 तय करता है और समय दर्ज करता है।"]],
+    [["Report", "أبلغ", "रिपोर्ट करें"], ["Tell your Area Supervisor or the RA&A Emergency Management Services Manager: exact location, what happened, who is affected, what you did, your callback number.", "أبلغ مشرف المنطقة أو مدير خدمات إدارة الطوارئ في RA&A: الموقع الدقيق، ماذا حدث، من المتأثر، ماذا فعلت، ورقمك للتواصل.", "अपने एरिया सुपरवाइज़र या RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर को बताएं: सही जगह, क्या हुआ, कौन प्रभावित है, आपने क्या किया, आपका कॉल-बैक नंबर।"]],
+    [["Verify & classify", "تحقّق وصنّف", "पुष्टि और वर्गीकरण"], ["The RA&A Emergency Management Services Manager checks with the authorised event source, sets L1–L4 and logs the time.", "يتحقق مدير خدمات إدارة الطوارئ في RA&A من المصدر المعتمد للفعالية، ويحدد المستوى L1–L4 ويسجّل الوقت.", "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर अधिकृत इवेंट स्रोत से पुष्टि करता है, L1–L4 तय करता है और समय दर्ज करता है।"]],
     [["Escalate", "صعّد", "ऊपर पहुंचाएं"], ["Operations Lead and Project Director are told by severity. Site-wide matters go straight to Aramco Event Control.", "يُبلَّغ قائد العمليات ومدير المشروع حسب الخطورة. الأمور التي تخص الموقع كله تذهب مباشرة إلى غرفة تحكم أرامكو.", "गंभीरता के अनुसार ऑपरेशंस लीड और प्रोजेक्ट डायरेक्टर को बताया जाता है। पूरे साइट के मामले सीधे Aramco इवेंट कंट्रोल को जाते हैं।"]],
     [["Communicate", "تواصل", "सूचना दें"], ["Workstream Leads send short, clear instructions to workers and contractor supervisors.", "يرسل قادة مسارات العمل تعليمات قصيرة وواضحة للعمال ومشرفي المقاولين.", "वर्कस्ट्रीम लीड कर्मचारियों और ठेकेदार सुपरवाइज़रों को छोटे, साफ़ निर्देश भेजते हैं।"]],
     [["Acknowledge & account", "أكّد واحصِ", "पुष्टि और गिनती"], ["Every supervisor confirms receipt and reports anyone not reached or missing.", "يؤكد كل مشرف الاستلام ويبلّغ عن أي شخص لم يتم الوصول إليه أو مفقود.", "हर सुपरवाइज़र संदेश मिलने की पुष्टि करता है और जिन तक नहीं पहुंचा जा सका या जो लापता हैं, उनकी रिपोर्ट करता है।"]],
@@ -104,14 +104,14 @@ export const COMPANY = {
 
   ladder: [
     ["Level 1", ["Area Supervisor / Team Lead", "مشرف المنطقة / قائد الفريق", "एरिया सुपरवाइज़र / टीम लीड"], ["Initial response, local control", "الاستجابة الأولية، السيطرة المحلية", "पहली प्रतिक्रिया, स्थानीय नियंत्रण"]],
-    ["Level 2", ["RA&A Safety & Security Officer", "مسؤول السلامة والأمن في RA&A", "RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर"], ["Risk assessment, coordination, escalation", "تقييم المخاطر، التنسيق، التصعيد", "जोखिम आकलन, तालमेल, आगे बढ़ाना"]],
+    ["Level 2", ["RA&A Emergency Management Services Manager", "مدير خدمات إدارة الطوارئ في RA&A", "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर"], ["Risk assessment, coordination, escalation", "تقييم المخاطر، التنسيق، التصعيد", "जोखिम आकलन, तालमेल, आगे बढ़ाना"]],
     ["Level 3", ["RA&A Operations Lead", "قائد العمليات في RA&A", "RA&A ऑपरेशंस लीड"], ["Operational decisions, resourcing, liaison", "القرارات التشغيلية، الموارد، التنسيق", "ऑपरेशनल फ़ैसले, संसाधन, संपर्क"]],
     ["Level 4", ["RA&A Project Director", "مدير المشروع في RA&A", "RA&A प्रोजेक्ट डायरेक्टर"], ["Business impact, client engagement", "الأثر على الأعمال، التواصل مع العميل", "व्यवसाय पर असर, क्लाइंट से बातचीत"]],
     ["Level 5", ["Aramco Event Control / Venue Incident Command", "غرفة تحكم أرامكو / قيادة الحوادث في المكان", "Aramco इवेंट कंट्रोल / वेन्यू इंसिडेंट कमांड"], ["Event-wide response and authority", "الاستجابة والصلاحية على مستوى الفعالية", "पूरे इवेंट की प्रतिक्रिया और अधिकार"]]
   ],
 
   report: [
-    ["Call the RA&A Safety & Security Officer — your primary contact.", "اتصل بمسؤول السلامة والأمن في RA&A — جهة اتصالك الأساسية.", "RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर को कॉल करें — आपका मुख्य संपर्क।"],
+    ["Call the RA&A Emergency Management Services Manager — your primary contact.", "اتصل بمدير خدمات إدارة الطوارئ في RA&A — جهة اتصالك الأساسية.", "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर को कॉल करें — आपका मुख्य संपर्क।"],
     ["Use the event radio if issued, on the RA&A Ops channel.", "استخدم جهاز اللاسلكي إن وُجد، على قناة عمليات RA&A.", "रेडियो मिला हो तो RA&A Ops चैनल पर इस्तेमाल करें।"],
     ["Message the RA&A Operations group on the approved platform.", "أرسل رسالة إلى مجموعة عمليات RA&A على المنصة المعتمدة.", "मंज़ूर प्लेटफ़ॉर्म पर RA&A ऑपरेशंस ग्रुप में संदेश भेजें।"],
     ["Tell your line manager or area supervisor straight away.", "أبلغ مديرك المباشر أو مشرف المنطقة فوراً.", "तुरंत अपने लाइन मैनेजर या एरिया सुपरवाइज़र को बताएं।"],
@@ -151,7 +151,7 @@ export const COMPANY = {
   ],
 
   stopwork: [
-    ["Report every hazard, injury, near miss and security concern to your supervisor and the RA&A Safety & Security Officer.", "أبلغ مشرفك ومسؤول السلامة والأمن في RA&A عن كل خطر أو إصابة أو حادث وشيك أو مخاوف أمنية.", "हर खतरे, चोट, बाल-बाल बचने की घटना और सुरक्षा चिंता की रिपोर्ट अपने सुपरवाइज़र और RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर को करें।"],
+    ["Report every hazard, injury, near miss and security concern to your supervisor and the RA&A Emergency Management Services Manager.", "أبلغ مشرفك ومدير خدمات إدارة الطوارئ في RA&A عن كل خطر أو إصابة أو حادث وشيك أو مخاوف أمنية.", "हर खतरे, चोट, बाल-बाल बचने की घटना और सुरक्षा चिंता की रिपोर्ट अपने सुपरवाइज़र और RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर को करें।"],
     ["You may stop your own work if there is immediate danger. Then report it.", "يحق لك إيقاف عملك إذا كان هناك خطر مباشر، ثم أبلغ عنه.", "तुरंत खतरा हो तो आप अपना काम रोक सकते हैं। फिर उसकी रिपोर्ट करें।"],
     ["Protect people first. Keep evidence when it is safe and note witness details.", "احمِ الأشخاص أولاً. احفظ الأدلة عندما يكون ذلك آمناً، وسجّل بيانات الشهود.", "पहले लोगों को बचाएं। सुरक्षित हो तो सबूत बचाएं और गवाहों का विवरण लिखें।"],
     ["Medical details are confidential and never shared in group messages.", "التفاصيل الطبية سرية ولا تُشارك أبداً في الرسائل الجماعية.", "मेडिकल जानकारी गोपनीय है और ग्रुप संदेशों में कभी साझा नहीं की जाती।"]
@@ -179,7 +179,7 @@ export const COMPANY = {
       ["Treat any unattended bag, box or package as suspicious until security says otherwise.", "تعامل مع أي حقيبة أو صندوق أو طرد متروك على أنه مشبوه حتى يقرر الأمن غير ذلك.", "किसी भी लावारिस बैग, डिब्बे या पैकेट को तब तक संदिग्ध मानें जब तक सिक्योरिटी कुछ और न कहे।"],
       ["Don't touch it. Keep people away.", "لا تلمسه. أبعد الناس عنه.", "उसे न छुएं। लोगों को दूर रखें।"],
       ["Don't use radios or phones near it.", "لا تستخدم أجهزة اللاسلكي أو الهواتف بالقرب منه.", "उसके पास रेडियो या फ़ोन का उपयोग न करें।"],
-      ["Report the exact location to event control and the RA&A Safety & Security Officer.", "أبلغ غرفة التحكم ومسؤول السلامة والأمن في RA&A بالموقع الدقيق.", "सही जगह की जानकारी इवेंट कंट्रोल और RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर को दें।"]] },
+      ["Report the exact location to event control and the RA&A Emergency Management Services Manager.", "أبلغ غرفة التحكم ومدير خدمات إدارة الطوارئ في RA&A بالموقع الدقيق.", "सही जगह की जानकारी इवेंट कंट्रोल और RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर को दें।"]] },
     { t: ["Active attacker — Run, Hide, Tell", "مهاجم نشط — اهرب، اختبئ، أبلغ", "सक्रिय हमलावर — भागें, छिपें, बताएं"], items: [
       ["RUN: get away if there is a safe route. Leave your belongings.", "اهرب: ابتعد إذا كان هناك طريق آمن، واترك أغراضك.", "भागें: सुरक्षित रास्ता हो तो निकल जाएं। अपना सामान छोड़ दें।"],
       ["HIDE: if you cannot get away, lock or block the door, silence your phone and stay out of sight, away from doors and windows.", "اختبئ: إذا لم تستطع الابتعاد، فأغلق الباب أو اسدّه، واجعل هاتفك صامتاً، وابقَ بعيداً عن الأنظار وعن الأبواب والنوافذ.", "छिपें: अगर निकल न सकें, तो दरवाज़ा बंद करें या रोकें, फ़ोन साइलेंट करें और दरवाज़ों व खिड़कियों से दूर, नज़र से छिपे रहें।"],
@@ -216,7 +216,7 @@ export const COMPANY = {
     ["respond to L1–L4 alerts as instructed;", "الاستجابة لتنبيهات المستويات L1–L4 كما هو مطلوب؛", "L1–L4 अलर्ट पर निर्देश के अनुसार कार्रवाई करूंगा/करूंगी;"],
     ["follow event command in any emergency and never re-enter an area until authorised.", "اتباع قيادة الفعالية في أي حالة طوارئ وعدم العودة إلى أي منطقة حتى يُسمح بذلك.", "किसी भी आपातकाल में इवेंट कमांड का पालन करूंगा/करूंगी और अनुमति के बिना किसी क्षेत्र में वापस नहीं जाऊंगा/जाऊंगी।"]
   ],
-  /* Work buddy system: buddies by RA&A induction number. Overseen by the RA&A Safety & Security Officer. */
+  /* Work buddy system: buddies by RA&A induction number. Overseen by the RA&A Emergency Management Services Manager. */
   buddy: {
     intro: ["Every worker has work buddies, based on your RA&A induction number. Your buddy is the person with the next number after yours. The person with the number before yours has you as their buddy. So you look out for two people: the number before you and the number after you.",
       "لكل عامل زملاء رفقة في العمل (Buddy) بحسب رقم التعريف في RA&A. رفيقك هو صاحب الرقم الذي يلي رقمك مباشرة، وصاحب الرقم الذي يسبق رقمك يكون أنت رفيقه. لذلك تهتم بشخصين: صاحب الرقم الذي قبلك وصاحب الرقم الذي بعدك.",
@@ -237,11 +237,11 @@ export const COMPANY = {
     ],
     never: [
       ["Never go back into a building or danger area to look for a buddy. Report them missing and let the emergency teams search.", "لا تعد أبداً إلى مبنى أو منطقة خطرة للبحث عن رفيقك. أبلغ عن فقدانه واترك البحث لفرق الطوارئ.", "बडी को ढूंढने के लिए कभी भी किसी इमारत या खतरे वाली जगह में वापस न जाएं। उसके लापता होने की सूचना दें और खोज आपातकालीन टीमों पर छोड़ दें।"],
-      ["If your buddy leaves the project or changes shift, tell your supervisor so the Safety and Security Officer can give you a new buddy.", "إذا غادر رفيقك المشروع أو تغيّرت ورديته، فأخبر مشرفك ليعيّن لك مسؤول السلامة والأمن رفيقاً جديداً.", "अगर आपका बडी प्रोजेक्ट छोड़ दे या उसकी शिफ्ट बदल जाए, तो अपने सुपरवाइज़र को बताएं ताकि सेफ्टी और सिक्योरिटी ऑफ़िसर आपको नया बडी दे सके।"]
+      ["If your buddy leaves the project or changes shift, tell your supervisor so the RA&A Emergency Management Services Manager can give you a new buddy.", "إذا غادر رفيقك المشروع أو تغيّرت ورديته، فأخبر مشرفك ليعيّن لك مدير خدمات إدارة الطوارئ في RA&A رفيقاً جديداً.", "अगर आपका बडी प्रोजेक्ट छोड़ दे या उसकी शिफ्ट बदल जाए, तो अपने सुपरवाइज़र को बताएं ताकि RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर आपको नया बडी दे सके।"]
     ],
-    limit: ["The RA&A Safety and Security Officer oversees the buddy system and keeps the buddy list, but is not anyone's work buddy. Your buddy does not replace your supervisor. In an emergency, follow event command, and if a life is in danger call emergency services first.",
-      "يشرف مسؤول السلامة والأمن في RA&A على نظام الرفقة ويحتفظ بقائمة الرفاق، لكنه ليس رفيقاً لأي عامل. ورفيقك لا يحلّ محلّ مشرفك. في حالات الطوارئ اتبع قيادة الفعالية، وإذا كانت هناك حياة في خطر فاتصل بخدمات الطوارئ أولاً.",
-      "RA&A के सेफ्टी और सिक्योरिटी ऑफ़िसर बडी सिस्टम की निगरानी करते हैं और बडी सूची रखते हैं, लेकिन वे किसी के वर्क बडी नहीं हैं। आपका बडी आपके सुपरवाइज़र की जगह नहीं लेता। आपात स्थिति में इवेंट कमांड का पालन करें, और अगर किसी की जान खतरे में हो तो पहले आपातकालीन सेवाओं को कॉल करें।"]
+    limit: ["The RA&A Emergency Management Services Manager oversees the buddy system and keeps the buddy list, but is not anyone's work buddy. Your buddy does not replace your supervisor. In an emergency, follow event command, and if a life is in danger call emergency services first.",
+      "يشرف مدير خدمات إدارة الطوارئ في RA&A على نظام الرفقة ويحتفظ بقائمة الرفاق، لكنه ليس رفيقاً لأي عامل. ورفيقك لا يحلّ محلّ مشرفك. في حالات الطوارئ اتبع قيادة الفعالية، وإذا كانت هناك حياة في خطر فاتصل بخدمات الطوارئ أولاً.",
+      "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर बडी सिस्टम की निगरानी करते हैं और बडी सूची रखते हैं, लेकिन वे किसी के वर्क बडी नहीं हैं। आपका बडी आपके सुपरवाइज़र की जगह नहीं लेता। आपात स्थिति में इवेंट कमांड का पालन करें, और अगर किसी की जान खतरे में हो तो पहले आपातकालीन सेवाओं को कॉल करें।"]
   }
 
 };
@@ -260,7 +260,7 @@ export const QUIZ = [
     ["Leave site immediately", "تغادر الموقع فوراً", "तुरंत साइट छोड़ दें"],
     ["Wait for the next update before doing anything", "تنتظر التحديث التالي قبل أن تفعل أي شيء", "कुछ करने से पहले अगले अपडेट का इंतज़ार करें"]], 1],
   [["Who may order a site-wide evacuation, shelter, re-entry or all-clear?", "من يحق له إصدار أمر الإخلاء أو الاحتماء أو العودة أو انتهاء الخطر على مستوى الموقع؟", "पूरे साइट की निकासी, आश्रय, वापसी या ऑल-क्लियर का आदेश कौन दे सकता है?"],
-   [["The RA&A Safety & Security Officer", "مسؤول السلامة والأمن في RA&A", "RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर"],
+   [["The RA&A Emergency Management Services Manager", "مدير خدمات إدارة الطوارئ في RA&A", "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर"],
     ["Any supervisor", "أي مشرف", "कोई भी सुपरवाइज़र"],
     ["Only the authorised event command (Aramco / venue)", "قيادة الفعالية المعتمدة فقط (أرامكو / إدارة المكان)", "केवल अधिकृत इवेंट कमांड (Aramco / वेन्यू)"],
     ["The first person to see the hazard", "أول شخص يرى الخطر", "खतरा सबसे पहले देखने वाला व्यक्ति"]], 2],
@@ -285,7 +285,7 @@ export const QUIZ = [
     ["Carry it outside", "تحملها إلى الخارج", "उसे उठाकर बाहर ले जाएं"],
     ["Ignore it", "تتجاهلها", "अनदेखा करें"]], 1],
   [["Who is your primary contact to report a hazard or incident?", "من هي جهة اتصالك الأساسية للإبلاغ عن خطر أو حادث؟", "खतरे या घटना की रिपोर्ट के लिए आपका मुख्य संपर्क कौन है?"],
-   [["The RA&A Safety & Security Officer or your supervisor", "مسؤول السلامة والأمن في RA&A أو مشرفك", "RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर या आपका सुपरवाइज़र"],
+   [["The RA&A Emergency Management Services Manager or your supervisor", "مدير خدمات إدارة الطوارئ في RA&A أو مشرفك", "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर या आपका सुपरवाइज़र"],
     ["Social media", "وسائل التواصل الاجتماعي", "सोशल मीडिया"],
     ["Exhibitors nearby", "العارضون القريبون", "पास के प्रदर्शक"],
     ["Nobody, unless someone is hurt", "لا أحد، إلا إذا أُصيب شخص", "कोई नहीं, जब तक कोई घायल न हो"]], 0],
@@ -314,7 +314,7 @@ export const QUIZ = [
   [["Your RA&A number is RAA-012. Who are your work buddies?", "رقمك في RA&A هو RAA-012. من هم رفاقك في العمل؟", "आपका RA&A नंबर RAA-012 है। आपके वर्क बडी कौन हैं?"],
    [["RAA-011 and RAA-013", "RAA-011 و RAA-013", "RAA-011 और RAA-013"],
     ["RAA-001 and RAA-002", "RAA-001 و RAA-002", "RAA-001 और RAA-002"],
-    ["Only the Safety and Security Officer", "مسؤول السلامة والأمن فقط", "केवल सेफ्टी और सिक्योरिटी ऑफ़िसर"],
+    ["Only the RA&A Emergency Management Services Manager", "مدير خدمات إدارة الطوارئ في RA&A فقط", "केवल RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर"],
     ["Whoever is working closest to you that day", "أي شخص يعمل بالقرب منك في ذلك اليوم", "उस दिन जो भी आपके सबसे पास काम कर रहा हो"]], 0],
   [["After an evacuation, one of your buddies is not at the assembly point. What do you do?", "بعد الإخلاء، أحد رفاقك ليس في نقطة التجمع. ماذا تفعل؟", "निकासी के बाद आपका एक बडी असेंबली पॉइंट पर नहीं है। आप क्या करेंगे?"],
    [["Go back inside to look for them", "تعود إلى الداخل للبحث عنه", "उसे ढूंढने के लिए अंदर वापस जाएं"],
@@ -323,7 +323,7 @@ export const QUIZ = [
     ["Keep phoning them until they answer", "تواصل الاتصال به حتى يرد", "जब तक वह जवाब न दे, उसे फ़ोन करते रहें"]], 2],
   [["Who oversees the work buddy system?", "من يشرف على نظام الرفقة في العمل؟", "वर्क बडी सिस्टम की निगरानी कौन करता है?"],
    [["The hotel reception", "استقبال الفندق", "होटल रिसेप्शन"],
-    ["The RA&A Safety and Security Officer", "مسؤول السلامة والأمن في RA&A", "RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर"],
+    ["The RA&A Emergency Management Services Manager", "مدير خدمات إدارة الطوارئ في RA&A", "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर"],
     ["Aramco security", "أمن أرامكو", "अरामको सिक्योरिटी"],
     ["Each worker decides for themselves", "كل عامل يقرر بنفسه", "हर कर्मचारी खुद तय करता है"]], 1],
   [["What does an L4 – Emergency alert mean?", "ماذا يعني تنبيه L4 – طوارئ؟", "L4 – आपातकाल अलर्ट का क्या मतलब है?"],
@@ -345,8 +345,8 @@ export const QUIZ = [
 
 /* ------------------------------- EVENTS ---------------------------------- */
 const RAA_CONTACTS = [
-  [["RA&A Safety & Security Officer", "مسؤول السلامة والأمن في RA&A", "RA&A सेफ्टी और सिक्योरिटी ऑफ़िसर"], "[Name]", "[Mobile]"],
-  [["Safety & Security Officer deputy", "نائب مسؤول السلامة والأمن", "सेफ्टी और सिक्योरिटी ऑफ़िसर के डिप्टी"], "[Name]", "[Mobile]"],
+  [["RA&A Emergency Management Services Manager — Jaco Van Dyk", "مدير خدمات إدارة الطوارئ في RA&A — جاكو فان دايك", "RA&A इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर — जाको वैन डाइक"], "+27 82 959 4444", ["Primary contact for emergencies and reporting", "جهة الاتصال الأساسية للطوارئ والإبلاغ", "आपातकाल और रिपोर्टिंग के लिए मुख्य संपर्क"]],
+  [["Deputy Emergency Management Services Manager", "نائب مدير خدمات إدارة الطوارئ", "इमरजेंसी मैनेजमेंट सर्विसेज़ मैनेजर के डिप्टी"], "[Name]", "[Mobile]"],
   [["RA&A Operations Lead", "قائد العمليات في RA&A", "RA&A ऑपरेशंस लीड"], "[Name]", "[Mobile]"],
   [["RA&A Project Director", "مدير المشروع في RA&A", "RA&A प्रोजेक्ट डायरेक्टर"], "[Name]", "[Mobile]"],
   [["RA&A alert channel", "قناة تنبيهات RA&A", "RA&A अलर्ट चैनल"], "[Platform / group]", "[Radio channel]"],
@@ -428,7 +428,7 @@ export const DEFAULT_EVENTS = [
     mapNote: ["Draft for approval (23 Dec 2026), based on RA&A floor plan Rev I. Assembly points are proposals until approved by Aramco event command, the venue and Saudi Civil Defence.", "مسودة للاعتماد (23 ديسمبر 2026)، مبنية على مخطط RA&A المراجعة I. نقاط التجمع مقترحة حتى تعتمدها قيادة فعالية أرامكو والمكان والدفاع المدني السعودي.", "मंज़ूरी के लिए ड्राफ़्ट (23 दिसंबर 2026), RA&A फ़्लोर प्लान Rev I पर आधारित। Aramco इवेंट कमांड, वेन्यू और सऊदी सिविल डिफ़ेंस की मंज़ूरी तक असेंबली पॉइंट प्रस्तावित हैं।"],
     contacts: [...RAA_CONTACTS,
       [["Dhahran Expo Venue Operations", "عمليات معرض الظهران", "धहरान एक्सपो वेन्यू ऑपरेशंस"], "[Name / number]", ""],
-      [["IMPI Disaster Management — Jaco van Dyk", "IMPI إدارة الكوارث — جاكو فان دايك", "IMPI आपदा प्रबंधन — जाको वैन डाइक"], "[Mobile]", ["Emergency response coordination only", "تنسيق الاستجابة للطوارئ فقط", "केवल आपातकालीन प्रतिक्रिया समन्वय"]]
+      [["IMPI Disaster Management — Jaco van Dyk", "IMPI إدارة الكوارث — جاكو فان دايك", "IMPI आपदा प्रबंधन — जाको वैन डाइक"], "+27 82 959 4444", ["Emergency response coordination only", "تنسيق الاستجابة للطوارئ فقط", "केवल आपातकालीन प्रतिक्रिया समन्वय"]]
     ],
     quizExtra: [
       [["You work in the Industrial Core tent and an aerial (missile / drone) warning is given. Where do you go?", "تعمل في خيمة المنطقة الصناعية وصدر تحذير جوي (صاروخ / طائرة مسيّرة). إلى أين تذهب؟", "आप इंडस्ट्रियल कोर टेंट में काम करते हैं और हवाई (मिसाइल / ड्रोन) चेतावनी दी जाती है। आप कहाँ जाएंगे?"],
