@@ -60,3 +60,18 @@ CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created
 -- Useful queries
 -- SELECT event_id, count(*) FROM inductions GROUP BY 1;
 -- SELECT id, name, employer, created_at FROM inductions WHERE event_id = 'iktva27-forum' ORDER BY created_at DESC;
+
+-- Refresher: someone already inducted goes through the video, pages and quiz again (no new number, same certificate)
+CREATE TABLE IF NOT EXISTS refreshers (
+  id            serial PRIMARY KEY,
+  num           int NOT NULL,            -- emergency check number
+  email         text NOT NULL,
+  induction_id  text,                    -- the original induction record (certificate)
+  event_id      text NOT NULL,
+  language      text,
+  score         int NOT NULL,
+  video_watched_seconds int,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+-- settings: refresher_code (set in Admin; empty = refreshers closed)
+CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text);
