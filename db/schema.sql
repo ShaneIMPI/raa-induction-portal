@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS raa_numbers (
   first_name  text,
   surname     text,
   email       text UNIQUE,
-  claimed_at  timestamptz
+  claimed_at  timestamptz,
+  off_project boolean NOT NULL DEFAULT false   -- SOP-01: left the project; number kept, skipped for buddies
 );
 INSERT INTO raa_numbers (num, reserved, first_name, surname)
   VALUES (1, true, 'Peter', 'Hall'), (2, true, 'Sabrina', 'Bennai'), (3, true, 'Richard', 'Bshara')

@@ -52,11 +52,14 @@ export function ensureSchema() {
       surname text,
       email text UNIQUE,
       claimed_at timestamptz)`;
-    // RAA-001 to RAA-003 are kept for the RA&A leadership. A name already changed in Admin is kept.
+    // Numbers 1 to 3 are kept for the RA&A leadership. A name already changed in Admin is kept.
     await sql`INSERT INTO raa_numbers (num, reserved, first_name, surname)
       VALUES (1, true, 'Peter', 'Hall'), (2, true, 'Sabrina', 'Bennai'), (3, true, 'Richard', 'Bshara')
       ON CONFLICT (num) DO UPDATE SET first_name = COALESCE(NULLIF(raa_numbers.first_name, ''), EXCLUDED.first_name),
                                       surname = COALESCE(NULLIF(raa_numbers.surname, ''), EXCLUDED.surname)`;
+    await sql`ALTER TABLE raa_numbers ADD COLUMN IF NOT EXISTS off_project boolean NOT NULL DEFAULT false`;
+    // Numbers used to be shown as RAA-007; they are now plain numbers (7).
+    await sql`UPDATE inductions SET raa_no = ltrim(substring(raa_no from 5), '0') WHERE raa_no LIKE 'RAA-%'`;
     await sql`CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created_at DESC)`;
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM events`;
     if (n === 0) await seedEvents();
@@ -99,7 +102,8 @@ export function fail(res, err) {
 
 export const clean = (v, max = 120) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
-export const raaNo = n => "RAA-" + String(n).padStart(3, "0");
+// Emergency check number shown to people: a plain number (1, 2, 3 …). 1–3 are reserved for RA&A leadership.
+export const raaNo = n => String(n);
 const key = v => String(v || "").toLowerCase().replace(/\s+/g, " ").trim();
 
 /** Gives a person their RA&A number: the one they already have (same email),
