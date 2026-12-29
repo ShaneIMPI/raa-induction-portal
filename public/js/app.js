@@ -455,7 +455,7 @@ function vCard() {
   app.innerHTML = `<h1 class="noprint">${t("doneTitle")}</h1><p class="noprint">${t("doneIntro")}</p>
   <div class="grid2 cardgrid" style="align-items:start">
    <div class="cert">
-    <div class="top"><div><b class="ltr" style="font:800 22px var(--f)">RA<span style="color:var(--red)">&amp;</span>A</b> · ${t("certificate")}</div><span class="tag">${t("complete")}</span></div>
+    <div class="top"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><img class="clogo" src="/img/raa-logo-white.png" alt="RA&amp;A"><span>${t("certificate")}</span></div><span class="tag">${t("complete")}</span></div>
     <div class="cbody">
      ${r.raa_no ? `<div class="raano"><span>${t("raaNo")}</span><b class="ltr">${esc(numOf(r.raa_no))}</b></div>` : ""}
      <h2 class="cname">${esc(r.name)}</h2><p class="muted" style="margin-top:0">${esc(r.role)} · ${esc(r.employer)}</p>
@@ -482,7 +482,7 @@ function vCard() {
     <p class="pkhint">✂ ${t("cutFold")}</p>
     <div class="pkcard">
      <div class="pkside pkfront">
-      <div class="pkt"><span><b class="ltr">RA<span class="amp">&amp;</span>A</b> · ${t("pocket")}</span><span class="ltr">${esc(e.dates || "")}</span></div>
+      <div class="pkt"><span><img src="/img/raa-mark-white.png" alt="RA&amp;A">${t("pocket")}</span><span class="ltr">${esc(e.dates || "")}</span></div>
       <div class="pkin">
        <div class="pkhead">${r.raa_no ? `<div class="pknum ltr">${t("noShort")} ${esc(numOf(r.raa_no))}</div>` : ""}<div class="pkname">${esc(r.name)}</div></div>
        <div class="pkmeta">${tx(e.name)}<br>${esc(r.employer)}${r.work_area ? ` · ${a ? tx(a[0]) : esc(r.work_area)}` : ""}</div>
@@ -666,7 +666,7 @@ async function vAdmin() {
         .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #d7262c;padding-bottom:6px;margin-bottom:8px}.hd b{font-size:20px}.hd span{color:#d7262c}.hd img{height:38px}
         h1{font-size:14px;margin:0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:3px 4px;text-align:left;vertical-align:top}th{background:#0d2150;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
         tr{break-inside:avoid}.n{font-weight:800;font-size:12px;text-align:center;width:28px}.box{width:44px}.ft{margin-top:8px;font-size:9px;color:#333}.off{color:#888;text-decoration:line-through}</style></head><body>
-        <div class="hd"><div><b>RA<span>&amp;</span>A</b> &nbsp;<h1 style="display:inline">${esc(title)}</h1><div>${esc(scope())} · printed ${esc(today())} · CONFIDENTIAL: controllers only</div></div><img src="${location.origin}/img/impi-logo.png" alt="IMPI"></div>${body}
+        <div class="hd"><div><img src="${location.origin}/img/raa-logo-dark.png" alt="RA&amp;A" style="height:34px;display:block;margin-bottom:4px"><h1 style="display:inline">${esc(title)}</h1><div>${esc(scope())} · printed ${esc(today())} · CONFIDENTIAL: controllers only</div></div><img src="${location.origin}/img/impi-logo.png" alt="IMPI"></div>${body}
         <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`); w.document.close();
     };
     $("bpr").onclick = () => printDoc("Staff register (SOP-01)", `<table><thead><tr><th>No.</th><th>Name and surname</th><th>Contact number</th><th>Hotel and room</th><th>Employer / department</th><th>Supervisor</th><th>Work area</th><th>Buddy up</th><th>Buddy down</th></tr></thead><tbody>${bview().map(b => `<tr class="${b.off_project ? "off" : ""}"><td class="n">${esc(b.no)}</td><td><b>${esc(b.name)}</b>${b.off_project ? " (off project)" : ""}<br>${esc(b.email)}</td><td>${esc(b.mobile)}</td><td>${esc(b.hotel_name)}${b.hotel_room ? ", room " + esc(b.hotel_room) : ""}</td><td>${esc(b.employer)}${b.department ? " / " + esc(b.department) : ""}</td><td>${esc(b.supervisor)}</td><td>${esc(b.work_area)}</td><td>${esc(bud(b.buddy_up, b.buddy_up_name))}</td><td>${esc(bud(b.buddy_down, b.buddy_down_name))}</td></tr>`).join("")}</tbody></table>
