@@ -18,7 +18,7 @@ export const SITE = { live: true };
 
 /* Induction video. Add a file per language when available (e.g. ar: "/induction-ar.mp4");
    languages without their own file fall back to English. */
-export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "9", seconds: 561 };
+export const VIDEO = { en: "/induction.mp4", ar: null, hi: null, minutes: "10", seconds: 605 };
 
 /* Voice-over per induction page: /audio/{lang}/{common|eventId}/{file}.mp3
    Event pages (welcome, permits, evacuation) only play for the events listed here. */
