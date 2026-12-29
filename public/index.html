@@ -6,7 +6,6 @@
 <meta name="robots" content="noindex">
 <title>RA&amp;A Emergency Protocol Induction</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
-<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0d2150">
@@ -40,7 +39,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 10p
 .pkhint{display:none}
 .pkcard{display:grid;gap:12px;width:min(100%,420px)}
 .pkside{border:2px solid var(--navy);border-radius:12px;overflow:hidden;background:var(--card);font-size:13.5px}
-.pkt{background:var(--navy);color:#fff;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pkback .pkt{background:var(--red)}.pkt .amp{color:var(--yel)}
+.pkt{background:var(--navy);color:#fff;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pkback .pkt{background:var(--red)}.pkt .amp{color:var(--yel)}.pkt img{height:15px;width:auto;vertical-align:-3px;margin-inline-end:4px}.clogo{height:40px;width:auto;display:block}
 .pkin{padding:8px 12px}.pknum{font:800 26px/1 var(--f);color:var(--red)}.pkname{font-weight:700;font-size:16px;margin-top:2px}.pkmeta{color:var(--mut);font-size:12.5px}
 .pktab td{padding:3px 6px;font-size:12.5px}.pkback .pktab td:last-child{white-space:nowrap}.pkhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pktab td:first-child{color:var(--mut)}.pkbud{font-size:12px;margin-top:6px}.pkbud:empty{display:none}.pkbud span{color:var(--mut)}
 .pkid{font-size:10.5px;color:var(--mut);margin-top:4px}.pkl4{font-size:12px;margin-top:6px;padding:6px 8px;border-radius:8px;background:light-dark(#fde8e8,#3a1214)}
@@ -49,7 +48,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 10p
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .cardgrid{display:block!important}
  .cert{border:2.5px solid #0d2150;border-radius:0;height:270mm;overflow:hidden;break-after:page;page-break-after:always;background:#fff}.cert .cfoot{margin-top:auto}
- .cert .top{padding:10mm 12mm 6mm;font-size:14pt}.cert .top b{font-size:26pt!important}
+ .cert .top{padding:10mm 12mm 6mm;font-size:14pt}.cert .top .clogo{height:16mm!important}
  .cbody{padding:6mm 12mm 4mm}.cname{font-size:24pt;margin-top:4mm}.cstate{font-size:11pt}
  .ctab td{font-size:10.5pt;padding:3.5pt 8pt;border-bottom:1px solid #ccc}.ctab td:first-child{width:38%;color:#444}
  .csig{margin-top:6mm}.csig img{max-height:22mm;width:auto}.csig div{border-top:1px solid #000;color:#000}
@@ -59,7 +58,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 10p
  .pkcard{display:flex;width:180.6mm;height:72.6mm;gap:0;border:.3mm solid #000;margin-inline:1mm}
  .pkside{width:90mm;height:72mm;flex:none;border:0;border-radius:0;font-size:7.6pt;background:#fff;color:#000}
  .pkfront{border-inline-end:.3mm dashed #000}
- .pkt{padding:1.6mm 2.5mm;font-size:7.8pt}.pkin{padding:1.6mm 2.5mm}
+ .pkt{padding:1.6mm 2.5mm;font-size:7.8pt}.pkt img{height:3.6mm}.pkin{padding:1.6mm 2.5mm}
  .pkhead{display:flex;align-items:baseline;gap:2.5mm;flex-wrap:wrap}.pknum{font-size:14pt}.pkname{font-size:9.5pt;margin:0}.pkmeta{font-size:6.8pt;line-height:1.3;color:#333;margin-bottom:.8mm}
  .pktab td{padding:.4mm 1mm;font-size:6.8pt;line-height:1.25;border-bottom:.2mm solid #ccc}.pktab td:last-child{white-space:nowrap}.pkfront .pktab td:last-child{white-space:normal}.pktab td:first-child{width:34%}.pktab td:first-child{color:#333}
  .pkbud{font-size:6.8pt;margin-top:1mm}.pkid{font-size:6pt;margin-top:.8mm;color:#333}.pkl4{font-size:6.8pt;margin-top:1.5mm;padding:1mm 1.5mm;border-radius:1mm;background:#fde8e8}
@@ -70,7 +69,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:9px 10p
 header{background:var(--navy);color:#fff;position:relative;overflow:hidden}
 header::after{content:"";position:absolute;inset-inline-end:-40px;top:0;bottom:0;width:120px;background:linear-gradient(105deg,transparent 0 30%,var(--red) 30% 55%,transparent 55% 62%,#2457d6 62% 80%,transparent 80%)}
 .hd{display:flex;align-items:center;gap:18px;padding:14px 18px;max-width:1160px;margin:0 auto;flex-wrap:wrap;position:relative;z-index:1}
-.wm{font:800 34px/1 var(--f);letter-spacing:-.5px;padding-inline-end:18px;border-inline-end:2px solid #ffffff55;direction:ltr}.wm b{color:var(--red)}
+.wm{padding-inline-end:18px;border-inline-end:2px solid #ffffff55;direction:ltr;line-height:0;flex:none}.wm img{height:50px;width:auto;display:block}@media(max-width:560px){.wm img{height:38px}}.wm b{color:var(--red)}
 .ev{flex:1 1 260px}.ev strong{display:block;font:700 19px/1.25 var(--f)}.ev span{font-size:14px;color:#c9d3ee}
 nav{background:light-dark(#fff,#0b1836);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav .wrap{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-block:8px}
@@ -144,7 +143,7 @@ dialog::backdrop{background:#0008}
 <div class="bar noprint" id="bar"></div>
 <header>
   <div class="hd">
-    <div class="wm" aria-label="RA&amp;A">RA<b>&amp;</b>A</div>
+    <div class="wm"><img src="/img/raa-logo-white.png" alt="RA&amp;A Richard Attias &amp; Associates"></div>
     <div class="ev"><strong id="hEvent">Emergency Protocol Induction</strong><span id="hSub"></span></div>
   </div>
 </header>
