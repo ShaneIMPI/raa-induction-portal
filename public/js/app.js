@@ -5,7 +5,7 @@ import { UI } from "./i18n.js";
 const CARD_KEY = "raa-card";  // the person's own card, kept on their phone so "My card" still works after the page is closed (SOP-01: know your number)
 const loadCard = () => { try { return JSON.parse(localStorage.getItem(CARD_KEY) || "null"); } catch { return null; } };
 const saveCard = c => { try { c ? localStorage.setItem(CARD_KEY, JSON.stringify(c)) : localStorage.removeItem(CARD_KEY); } catch { } };
-const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: loadCard(), adminKey: null, videoMax: 0, videoWatched: 0, videoDoneAt: null, voiceAuto: true };
+const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: loadCard(), adminKey: null, videoMax: 0, videoWatched: 0, videoDoneAt: null, voiceAuto: true, refresh: null };
 let events = [];
 let online = false;            // true when the Neon API answers
 const memRegister = [];        // offline test mode only
@@ -61,7 +61,7 @@ $("langSel").onchange = () => { S.lang = $("langSel").value; chrome(); render();
 $("evSel").onchange = () => selectEvent($("evSel").value);
 function selectEvent(id) {
   if (id === S.ev) return;
-  S.ev = id; S.step = 0; S.answers = {}; S.quizDone = false; S.order = null; S.worker = {}; S.videoMax = 0; S.videoWatched = 0; S.videoDoneAt = null;
+  S.ev = id; S.refresh = null; S.step = 0; S.answers = {}; S.quizDone = false; S.order = null; S.worker = {}; S.videoMax = 0; S.videoWatched = 0; S.videoDoneAt = null;
   chrome(); render();
 }
 
@@ -86,7 +86,7 @@ function sheetsBlock(e, a) {
 function evacBlock(e, { compact = false, idx } = {}) {
   const a = idx === undefined ? findArea(e) : findArea(e, idx);
   let h = "";
-  if (a) h += `<div class="myap"><div><b>${t("yourArea")}</b><span style="font-size:17px">${tx(a[0])}</span></div><div><b>${t("primaryAP")}</b><span class="ltr">${esc(a[1])}</span></div><div><b>${t("altAP")}</b><span class="ltr">${esc(a[2])}</span></div></div><div class="rule"><b>${t("aerial")}:</b> ${tx(a[3])}</div>`;
+  if (a) h += `<div class="myap"><div><b>${t("yourArea")}</b><span style="font-size:17px">${tx(a[0])}</span></div><div><b>${t("primaryAP")}</b><span class="ltr">${apT(a[1])}</span></div><div><b>${t("altAP")}</b><span class="ltr">${apT(a[2])}</span></div></div><div class="rule"><b>${t("aerial")}:</b> ${tx(a[3])}</div>`;
   if (compact) return h;
   if (e.shelterRule !== false) h += `<div class="rule">${tx(COMPANY.goldenRule)}</div>`;
   h += `<p>${tx(e.shelterNote)}</p>`;
@@ -130,15 +130,16 @@ function modules() {
     { k: "m_contacts", html: () => `<h2>${t("contactsTitle")}</h2><table class="stack"><thead><tr><th>${t("who")}</th><th>${t("number")}</th><th>${t("notes")}</th></tr></thead><tbody>${e.contacts.map(c => `<tr><td>${tx(c[0])}</td><td class="ltr"><b>${ph(c[1])}</b></td><td>${ph(c[2])}</td></tr>`).join("")}</tbody></table><p class="small muted">${t("verifyNote")}</p><h3 style="margin-top:20px">${t("legalTitle")}</h3>${list(COMPANY.legal)}` },
     { k: "m_quiz", kind: "quiz" },
     { k: "m_sign", kind: "sign" }
-  ];
+  ].filter(m => !S.refresh || (m.kind !== "details" && m.kind !== "sign"));  // refresher: details already on file, no new signature
 }
 
 /* ---------------------------------------- SOP-01 headcount and SOP-02 buddy system */
+const apT = v => Array.isArray(v) ? tx(v) : esc(v);
 const numOf = v => String(v ?? "").replace(/^RAA-0*/i, "");
 function headcountHTML(e) {
   const H = COMPANY.headcount, a = findArea(e);
   return `<h2>${t("m_headcount")}</h2><p>${tx(H.intro)}</p>
-    ${a ? `<div class="rule y"><b>${t("hcNearest")}:</b> <span class="ltr">${esc(a[1])}</span>${a[2] && a[2] !== "—" ? ` (${t("altAP")}: <span class="ltr">${esc(a[2])}</span>)` : ""}</div>` : ""}
+    ${a ? `<div class="rule y"><b>${t("hcNearest")}:</b> <span class="ltr">${apT(a[1])}</span>${a[2] && a[2] !== "—" ? ` (${t("altAP")}: <span class="ltr">${apT(a[2])}</span>)` : ""}</div>` : ""}
     ${e.mainAP ? `<div class="rule y"><b>${t("hcMain")}:</b> ${tx(e.mainAP)}${e.rollcall ? `<br>${tx(e.rollcall)}` : ""}</div>` : ""}
     <h3>${t("hcSteps")}</h3><div class="flow">${H.steps.map((x, i) => `<div><b>${i + 1}. ${tx(x[0])}</b><span class="small">${tx(x[1])}</span></div>`).join("")}</div>
     <h3 style="margin-top:20px">${t("hcMarks")}</h3><table class="plain"><tbody>${H.marks.map(m => `<tr><td style="width:3em;font-size:20px"><b>${m[0]}</b></td><td>${tx(m[1])}</td></tr>`).join("")}</tbody></table>
@@ -170,12 +171,13 @@ function vHome() {
     <h3>${t("chooseEvent")}</h3>
     <div class="evpick">${events.map(x => `<button data-ev="${esc(x.id)}" class="${x.id === e.id ? "on" : ""}"><b>${tx(x.name)}</b>${tx(x.venue)}, ${tx(x.city)}<br><span class="small muted ltr">${esc(x.dates)}</span></button>`).join("")}</div>
     <div class="facts"><div><b>${t("command")}</b>${tx(e.control)}</div><div><b>${t("status")}</b>${esc(e.status)}</div></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="red" id="go">${S.step > 0 ? t("cont") : t("start")}</button>${S.last ? `<button class="ghost" id="mc">${t("viewCard")}</button>` : ""}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="red" id="go">${S.step > 0 ? t("cont") : t("start")}</button>${S.last ? `<button class="ghost" id="mc">${t("viewCard")}</button>` : ""}<button class="ghost" id="rf">🔁 ${t("refBtn")}</button></div>
     <p class="small muted" style="margin-top:12px">${t("noAccess")}</p></div>
     <div>${lvlCards()}</div></div>`;
   app.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => selectEvent(b.dataset.ev));
   $("go").onclick = () => location.hash = "induction";
   if (S.last) $("mc").onclick = () => location.hash = "card";
+  $("rf").onclick = () => location.hash = "refresher";
 }
 
 function vInduction() {
@@ -183,8 +185,10 @@ function vInduction() {
   const pct = Math.round(i / (mods.length - 1) * 100);
   app.innerHTML = `<div class="prog"><i style="width:${pct}%"></i></div>
     <div class="steps" id="steps">${mods.map((x, j) => `<button data-j="${j}" class="${j === i ? "on" : j < S.step ? "done" : ""}" ${j > S.step ? "disabled" : ""}>${j + 1}. ${t(x.k)}</button>`).join("")}</div>
+    ${S.refresh ? `<div class="rule y" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span>🔁 ${t("refBanner", { n: `<b class="ltr">${esc(numOf(S.refresh.rec.raa_no))}</b>`, name: `<b>${esc(S.refresh.rec.name)}</b>` })}</span><button class="ghost" id="refStop">${t("refCancel")}</button></div>` : ""}
     ${voiceBar(m.k)}<div class="card mod" id="mod"></div>
-    <div class="nav2"><button class="ghost" id="back" ${i === 0 ? "disabled" : ""}>${t("back")}</button><button class="red" id="next">${i === mods.length - 1 ? t("submit") : t("next")}</button></div>`;
+    <div class="nav2"><button class="ghost" id="back" ${i === 0 ? "disabled" : ""}>${t("back")}</button><button class="red" id="next">${i === mods.length - 1 ? (S.refresh ? t("refFinish") : t("submit")) : t("next")}</button></div>`;
+  if (S.refresh) $("refStop").onclick = () => { resetRun(); location.hash = "home"; };
   const box = $("mod");
   if (m.kind === "details") renderDetails(box);
   else if (m.kind === "quiz") renderQuiz(box);
@@ -204,7 +208,7 @@ function vInduction() {
   $("back").onclick = () => { S.step = i - 1; render(); scrollTo(0, 0); };
   $("next").onclick = async () => {
     if (m.kind === "details") { if (!saveDetails()) return; }
-    else if (m.kind === "quiz") { if (!S.quizDone) { gradeQuiz(); return; } }
+    else if (m.kind === "quiz") { if (!S.quizDone) { gradeQuiz(); return; } if (S.refresh && i === mods.length - 1) { await finishRefresher(); return; } }
     else if (m.kind === "sign") { await submit(); return; }
     else if (m.kind === "video") { if (!S.videoDoneAt) { msg(t("m_video"), t("videoLocked")); return; } }
     else if (!$("ack").checked) { msg(t("confirmTitle"), t("confirmMsg")); return; }
@@ -388,8 +392,57 @@ async function submit() {
   }
   S.last = { ...rec, email: w.email, signature: sig, areaIdx: w.areaIdx, eventId: e.id };
   saveCard(S.last);
-  S.step = 0; S.answers = {}; S.quizDone = false; S.worker = {}; S.order = null; S.videoMax = 0; S.videoWatched = 0; S.videoDoneAt = null;
+  resetRun();
   location.hash = "card";
+}
+function resetRun() { S.step = 0; S.answers = {}; S.quizDone = false; S.worker = {}; S.order = null; S.videoMax = 0; S.videoWatched = 0; S.videoDoneAt = null; S.score = 0; S.refresh = null; }
+
+/* ---------------------------------------- refresher: already inducted, go through it again (same number and certificate) */
+function vRefresher() {
+  const e = ev(), L = S.last || {};
+  app.innerHTML = `<div class="card" style="max-width:720px"><h2>🔁 ${t("refTitle")}</h2><p>${t("refIntro")}</p>
+    ${online ? `<form class="form" id="rf" onsubmit="return false">
+      <div><label for="r_ev">${t("refEvent")}</label><select id="r_ev">${events.map(x => `<option value="${esc(x.id)}"${x.id === (L.eventId || e.id) ? " selected" : ""}>${tx(x.name)}</option>`).join("")}</select></div>
+      <div><label for="r_no">${t("f_raano")}</label><input id="r_no" inputmode="numeric" placeholder="7" value="${esc(numOf(L.raa_no || ""))}" dir="ltr"></div>
+      <div><label for="r_em">${t("f_email")}</label><input id="r_em" type="email" value="${esc(L.email || "")}" dir="ltr" autocomplete="email"></div>
+      <div><label for="r_code">${t("refCode")}</label><input id="r_code" autocomplete="off" autocapitalize="characters" dir="ltr"><p class="small muted" style="margin:4px 0 0">${t("refCodeHelp")}</p></div>
+    </form><div class="nav2"><button class="ghost" id="rBack">${t("back")}</button><button class="red" id="rGo">${t("refStart")}</button></div>` : `<p class="muted">${t("refOffline")}</p>`}</div>`;
+  if (!online) return;
+  $("rBack").onclick = () => location.hash = "home";
+  $("rGo").onclick = async () => {
+    const body = { action: "start", event_id: $("r_ev").value, no: $("r_no").value.trim(), email: $("r_em").value.trim().toLowerCase(), code: $("r_code").value.trim() };
+    if (!body.no || !body.email || !body.code) { msg(t("missingTitle"), `${t("missingMsg")} ${[!body.no && t("f_raano"), !body.email && t("f_email"), !body.code && t("refCode")].filter(Boolean).join(", ")}`); return; }
+    const btn = $("rGo"); btn.disabled = true;
+    try {
+      const r = await fetch("/api/refresher", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { btn.disabled = false; msg(t("refFail"), t("ref_" + (d.error || "no_match"))); return; }
+      startRefresher(d.record, body);
+    } catch { btn.disabled = false; msg(t("refFail"), t("refOffline")); }
+  };
+}
+function startRefresher(rec, body) {
+  resetRun();
+  if (S.ev !== rec.event_id) selectEvent(rec.event_id, true);
+  const e = ev();
+  const ws = (e.workstreams || []).findIndex(w => w[0][0] === rec.workstream);
+  const ai = (e.areas || []).findIndex(a => a[0][0] === rec.work_area);
+  S.worker = { first: rec.first_name, surname: rec.surname, name: rec.name, email: rec.email, mobile: rec.mobile, department: rec.department, hotelName: rec.hotel_name, hotel: rec.hotel_room,
+    employer: rec.employer, role: rec.role, supervisor: rec.supervisor, accred: rec.accred, workstream: ws >= 0 ? String(ws) : null, workstreamName: rec.workstream,
+    areaIdx: ai >= 0 ? String(ai) : "", areaText: ai >= 0 ? "" : rec.work_area, areaName: rec.work_area };
+  S.refresh = { rec, no: body.no, email: body.email, code: body.code };
+  location.hash = "induction"; render(); scrollTo(0, 0);
+}
+async function finishRefresher() {
+  const R = S.refresh, e = ev(), btn = $("next"); btn.disabled = true; btn.textContent = t("saving");
+  try {
+    const d = await api("/api/refresher", { method: "POST", body: JSON.stringify({ action: "complete", event_id: e.id, no: R.no, email: R.email, code: R.code, score: S.score, video_watched_seconds: Math.round(S.videoWatched), language: S.lang }) });
+    const keep = S.last && S.last.id === R.rec.id ? S.last : null;  // same card already on this phone: keep it as it is
+    S.last = { ...(keep || { ...R.rec, areaIdx: S.worker.areaIdx, eventId: R.rec.event_id }), refreshedAt: d.at, refreshers: d.refreshers };
+    saveCard(S.last);
+    resetRun(); location.hash = "card";
+    setTimeout(() => msg(t("refDone"), t("refDoneMsg")), 300);
+  } catch (err) { btn.disabled = false; btn.textContent = t("refFinish"); msg(t("saveFail"), t("saveFailMsg")); }
 }
 
 function vCard() {
@@ -398,7 +451,7 @@ function vCard() {
   const e = events.find(x => x.id === r.eventId) || ev();
   const a = r.areaIdx !== "" && r.areaIdx != null ? e.areas[+r.areaIdx] : null;
   const key = e.contacts.slice(0, 5);
-  const apRow = a ? `<tr><td>${t("primaryAP")}</td><td><b class="ltr">${esc(a[1])}</b></td></tr><tr><td>${t("altAP")}</td><td class="ltr">${esc(a[2])}</td></tr><tr><td>${t("aerial")}</td><td>${tx(a[3])}</td></tr>` : "";
+  const apRow = a ? `<tr><td>${t("primaryAP")}</td><td><b class="ltr">${apT(a[1])}</b></td></tr><tr><td>${t("altAP")}</td><td class="ltr">${apT(a[2])}</td></tr><tr><td>${t("aerial")}</td><td>${tx(a[3])}</td></tr>` : "";
   app.innerHTML = `<h1 class="noprint">${t("doneTitle")}</h1><p class="noprint">${t("doneIntro")}</p>
   <div class="grid2 cardgrid" style="align-items:start">
    <div class="cert">
@@ -412,13 +465,14 @@ function vCard() {
       ${r.department ? `<tr><td>${t("f_department")}</td><td>${esc(r.department)}</td></tr>` : ""}
       <tr><td>${t("f_workstream")}</td><td>${esc(r.workstream)}</td></tr>
       ${r.work_area ? `<tr><td>${t("workArea")}</td><td>${a ? tx(a[0]) : esc(r.work_area)}</td></tr>` : ""}
-      ${a ? `<tr><td>${t("primaryAP")}</td><td><b class="ltr">${esc(a[1])}</b> · ${t("altAP")}: <span class="ltr">${esc(a[2])}</span></td></tr>` : ""}
+      ${a ? `<tr><td>${t("primaryAP")}</td><td><b class="ltr">${apT(a[1])}</b> · ${t("altAP")}: <span class="ltr">${apT(a[2])}</span></td></tr>` : ""}
       ${r.hotel_name || r.hotel_room ? `<tr><td>${t("f_hotelName")}</td><td>${esc(r.hotel_name || "")}${r.hotel_room ? ` · ${t("f_hotel")}: <span class="ltr">${esc(r.hotel_room)}</span>` : ""}</td></tr>` : ""}
       ${e.mainAP ? `<tr><td>${t("hcMain")}</td><td>${tx(e.mainAP)}</td></tr>` : ""}
       <tr><td>${t("score")}</td><td>${esc(r.score)}%</td></tr>
       <tr><td>${t("completed")}</td><td class="ltr">${esc(new Date(r.created_at).toLocaleString())}</td></tr>
       ${r.video_completed_at ? `<tr><td>${t("videoAt")}</td><td class="ltr">${esc(new Date(r.video_completed_at).toLocaleString())}</td></tr>` : ""}
       <tr><td>${t("recordId")}</td><td class="ltr"><b>${esc(r.id)}</b></td></tr>
+      ${r.refreshedAt ? `<tr><td>${t("refLast")}</td><td class="ltr">${esc(new Date(r.refreshedAt).toLocaleString())}</td></tr>` : ""}
      </tbody></table>
      ${r.signature ? `<div class="csig"><img src="${r.signature}" alt="${t("signature")}"><div>${t("signature")} · ${esc(r.name)}</div></div>` : ""}
     </div>
@@ -447,10 +501,11 @@ function vCard() {
   </div>
   ${r.raa_no ? `<div class="card noprint" style="margin-top:18px"><h2>${t("bYourBuddies")}</h2><p class="small muted">${tx(COMPANY.buddy.find)}</p><div id="cardBud">${online ? "…" : `<p class="muted">${t("bOffline")}</p>`}</div></div>` : ""}
   ${(e.sheets || []).length ? `<div class="card noprint" style="margin-top:18px">${sheetsBlock(e, a).replace(/<details[\s\S]*<\/details>/, "")}<p style="margin-top:12px"><a class="btn ghost" href="#plans">${t("navPlans")} →</a></p></div>` : ""}
-  <div class="nav2 noprint"><button class="ghost" id="pr">${t("print")}</button><button class="red" id="dn">${t("done")}</button></div>
+  <div class="nav2 noprint"><button class="ghost" id="pr">${t("print")}</button><button class="ghost" id="rfc">🔁 ${t("refTitle")}</button><button class="red" id="dn">${t("done")}</button></div>
   <p class="small muted noprint" style="text-align:center">${t("cardKept")} <a href="#" id="rmCard">${t("cardRemove")}</a></p>`;
   $("rmCard").onclick = v => { v.preventDefault(); saveCard(null); S.last = null; location.hash = "home"; };
   $("pr").onclick = () => { try { window.print(); } catch { } };
+  $("rfc").onclick = () => location.hash = "refresher";
   if (online && r.raa_no && r.email) fetchBuddies(numOf(r.raa_no), r.email).then(d => {
     const b = $("cardBud"); if (b) b.innerHTML = budHTML(d);
     const pb = $("pkBud"); const s = p => p ? `<b class="ltr">${esc(numOf(p.no))}</b> ${esc(p.name)}${p.mobile ? ` <span class="ltr">${esc(p.mobile)}</span>` : ""}` : "—";
@@ -505,6 +560,10 @@ async function vAdmin() {
       <p class="muted">The master list for the roll call (SOP-01), in number order. Buddies are the numbers directly above (buddy up) and below (buddy down), across both events (SOP-02). People marked <b>off project</b> stay on the list with their number but are skipped for buddies. <b>Release</b> is for test entries only: it deletes that person&#39;s induction records and frees the number.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="ghost" id="bcsv">Download register (Excel)</button><button class="ghost" id="bwa">Copy roll call list for WhatsApp</button><button class="ghost" id="bpr">Print register (controllers)</button><button class="ghost" id="brc">Print roll call sheet</button></div>
       <div class="scroll" id="blist">Loading…</div></div>` : ""}
+    ${online ? `<div class="card" style="margin-top:18px"><h2>🔁 Refresher</h2>
+      <p class="muted">People who are already inducted can go through the video, pages and knowledge check again as a refresher (Home → Refresher). They need their number, the email they inducted with and this code. No new number and no new certificate; each refresher is logged here. Change the code whenever you like, for example daily. Leave it empty to close refreshers.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><div><label for="rcode">Refresher code (at least 4 letters or numbers)</label><input id="rcode" style="width:200px;text-transform:uppercase" autocomplete="off"></div><button class="red" id="rsave">Save code</button><span class="muted" id="rstate"></span></div>
+      <div class="scroll" id="rlist" style="margin-top:12px">Loading…</div></div>` : ""}
     ${online ? `<div class="card" style="margin-top:18px"><h2>Reserved numbers</h2><p class="muted">Numbers 1 to 3 are kept for the people named here. When a person with that first name and surname does the induction, they get the number. Everyone else is numbered from 4 in the order they finish. Enter the names before these people do their induction. A person keeps one number for all events (matched by email).</p><div id="resv">Loading…</div></div>` : ""}
     <div class="card" style="margin-top:18px"><h2>Events</h2><p class="muted">Edits to English text replace that field's Arabic and Hindi with English until it is translated again (see README).</p>
      <table class="stack"><thead><tr><th>Event</th><th>Venue</th><th>Dates</th><th>Status</th><th></th></tr></thead><tbody>${events.map(x => `<tr><td><b>${esc(tr(x.name))}</b></td><td>${esc(tr(x.venue))}</td><td>${esc(x.dates)}</td><td>${esc(x.status)}</td><td><button class="ghost" data-ed="${esc(x.id)}">Edit</button></td></tr>`).join("")}</tbody></table>
@@ -550,6 +609,19 @@ async function vAdmin() {
       loadRes(); loadBud(); load();
     } catch (err) { b.disabled = false; msg("Release failed", esc(err.message)); }
   }
+  const loadRef = async () => {
+    if (!online) return;
+    try {
+      const d = await api("/api/refresher");
+      $("rcode").value = d.code || ""; $("rstate").textContent = d.code ? "Refreshers are open." : "Refreshers are closed (no code set).";
+      $("rlist").innerHTML = d.list.length ? `<table class="stack"><thead><tr><th>Date and time</th><th>No.</th><th>Name</th><th>Event</th><th>Language</th><th>Score</th><th>Video watched</th></tr></thead><tbody>${d.list.map(r => `<tr><td>${esc(new Date(r.created_at).toLocaleString())}</td><td><b>${esc(r.no)}</b></td><td>${esc(r.name)}</td><td>${esc((events.find(x => x.id === r.event_id) || {}).short || r.event_id)}</td><td>${esc(r.language)}</td><td>${esc(r.score)}%</td><td>${esc(r.video_watched_seconds)} s</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No refreshers yet.</p>`;
+    } catch (err) { $("rlist").textContent = "Could not load the refresher log: " + err.message; }
+  };
+  loadRef();
+  if (online) $("rsave").onclick = async () => {
+    try { const d = await api("/api/refresher", { method: "PUT", body: JSON.stringify({ code: $("rcode").value }) }); msg("Saved", d.code ? `Refresher code set to <b>${esc(d.code)}</b>. Share it with supervisors.` : "Refreshers are now closed."); loadRef(); }
+    catch (err) { msg("Not saved", esc(err.message)); }
+  };
   loadRes();
   let blist = [];
   const bview = () => { const ev_ = $("bev").value, q = ($("bsrch").value || "").toLowerCase();
@@ -558,10 +630,10 @@ async function vAdmin() {
   const bud = (n, nm) => n ? `${n}${nm ? " " + nm : ""}` : "—";
   const drawBud = () => {
     const f = bview(); $("bcnt").textContent = `(${f.length})`;
-    $("blist").innerHTML = f.length ? `<table class="stack" id="regB"><thead><tr><th>No.</th><th>Name</th><th>Surname</th><th>Contact number</th><th>Email</th><th>Hotel</th><th>Room</th><th>Employer</th><th>Department</th><th>Role</th><th>Supervisor</th><th>Work area</th><th>Events</th><th>Buddy up</th><th>Buddy down</th><th>Status</th><th></th></tr></thead><tbody>${f.map(b => `<tr${b.off_project ? ' style="opacity:.55"' : ""}>
+    $("blist").innerHTML = f.length ? `<table class="stack" id="regB"><thead><tr><th>No.</th><th>Name</th><th>Surname</th><th>Contact number</th><th>Email</th><th>Hotel</th><th>Room</th><th>Employer</th><th>Department</th><th>Role</th><th>Supervisor</th><th>Work area</th><th>Events</th><th>Buddy up</th><th>Buddy down</th><th>Refreshers</th><th>Status</th><th></th></tr></thead><tbody>${f.map(b => `<tr${b.off_project ? ' style="opacity:.55"' : ""}>
       <td style="white-space:nowrap;font-size:18px"><b>${esc(b.no)}</b></td><td><b>${esc(b.first_name)}</b></td><td><b>${esc(b.surname)}</b></td><td style="white-space:nowrap">${esc(b.mobile)}</td><td>${esc(b.email)}</td><td>${esc(b.hotel_name)}</td><td>${esc(b.hotel_room)}</td>
       <td>${esc(b.employer)}</td><td>${esc(b.department)}</td><td>${esc(b.role)}</td><td>${esc(b.supervisor)}</td><td>${esc(b.work_area)}</td><td>${esc((b.events || []).map(evName).join(", "))}</td>
-      <td style="white-space:nowrap">${esc(bud(b.buddy_up, b.buddy_up_name))}</td><td style="white-space:nowrap">${esc(bud(b.buddy_down, b.buddy_down_name))}</td><td>${b.off_project ? "Off project" : "On project"}</td>
+      <td style="white-space:nowrap">${esc(bud(b.buddy_up, b.buddy_up_name))}</td><td style="white-space:nowrap">${esc(bud(b.buddy_down, b.buddy_down_name))}</td><td>${b.refreshers ? `${b.refreshers} · last ${esc(new Date(b.last_refresher).toLocaleDateString())}` : "—"}</td><td>${b.off_project ? "Off project" : "On project"}</td>
       <td style="white-space:nowrap"><button class="ghost" data-off="${b.num}" data-v="${b.off_project ? 0 : 1}">${b.off_project ? "Back on project" : "Off project"}</button> <button class="ghost" data-brel="${esc(b.no)}">Release</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">No numbers issued yet.</p>`;
     app.querySelectorAll("[data-brel]").forEach(b => b.onclick = () => releaseNo(b, b.dataset.brel));
     app.querySelectorAll("[data-off]").forEach(b => b.onclick = async () => {
@@ -578,8 +650,8 @@ async function vAdmin() {
     const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     const scope = () => $("bev").value ? evName($("bev").value) : "Forum IKTVA 2027 and Gala Dinner";
     $("bcsv").onclick = () => {
-      const h = ["No.", "Name", "Surname", "Contact number", "Email", "Hotel name", "Hotel room", "Employer", "Department", "Role", "Supervisor", "Work area", "Events", "Buddy up (no.)", "Buddy up (name)", "Buddy down (no.)", "Buddy down (name)", "Status", "Inducted"];
-      const rowsB = bview().map(b => [b.no, b.first_name, b.surname, b.mobile, b.email, b.hotel_name, b.hotel_room, b.employer, b.department, b.role, b.supervisor, b.work_area, (b.events || []).map(evName).join("; "), b.buddy_up, b.buddy_up_name, b.buddy_down, b.buddy_down_name, b.off_project ? "Off project" : "On project", b.inducted_at ? new Date(b.inducted_at).toLocaleString("en-GB") : ""]);
+      const h = ["No.", "Name", "Surname", "Contact number", "Email", "Hotel name", "Hotel room", "Employer", "Department", "Role", "Supervisor", "Work area", "Events", "Buddy up (no.)", "Buddy up (name)", "Buddy down (no.)", "Buddy down (name)", "Status", "Inducted", "Refreshers", "Last refresher"];
+      const rowsB = bview().map(b => [b.no, b.first_name, b.surname, b.mobile, b.email, b.hotel_name, b.hotel_room, b.employer, b.department, b.role, b.supervisor, b.work_area, (b.events || []).map(evName).join("; "), b.buddy_up, b.buddy_up_name, b.buddy_down, b.buddy_down_name, b.off_project ? "Off project" : "On project", b.inducted_at ? new Date(b.inducted_at).toLocaleString("en-GB") : "", b.refreshers || 0, b.last_refresher ? new Date(b.last_refresher).toLocaleString("en-GB") : ""]);
       const c = [h, ...rowsB].map(a => a.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + c], { type: "text/csv;charset=utf-8" })); a.download = `RAA-staff-register-${$("bev").value || "all"}.csv`; a.click();
     };
@@ -661,7 +733,7 @@ function vPlans() {
   app.innerHTML = `<div class="card"><h1>${t("navPlans")}</h1><p class="muted" style="margin-top:0">${tx(e.name)} · ${tx(e.venue)}</p><p>${t("plansIntro")}</p>
     ${(e.areas || []).length && (idx === "" || idx == null) ? `<p class="small muted">${t("plansPick")}</p>` : ""}${evacBlock(e, { idx })}</div>`;
 }
-const V = { home: vHome, induction: vInduction, card: vCard, buddy: vBuddy, plans: vPlans, admin: vAdmin };
+const V = { home: vHome, induction: vInduction, card: vCard, buddy: vBuddy, plans: vPlans, refresher: vRefresher, admin: vAdmin };
 function render() {
   if (!events.length) return;  // still loading; boot() renders once events arrive
   document.querySelectorAll("audio").forEach(a => a.pause());
