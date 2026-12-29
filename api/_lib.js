@@ -43,6 +43,18 @@ export function ensureSchema() {
     await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS raa_no text`;
     await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS hotel_name text`;
     await sql`ALTER TABLE inductions ADD COLUMN IF NOT EXISTS video_watched_seconds int`;
+    // Refresher: someone already inducted goes through the video, pages and quiz again (no new number, same certificate)
+    await sql`CREATE TABLE IF NOT EXISTS refreshers (
+      id serial PRIMARY KEY,
+      num int NOT NULL,
+      email text NOT NULL,
+      induction_id text,
+      event_id text NOT NULL,
+      language text,
+      score int NOT NULL,
+      video_watched_seconds int,
+      created_at timestamptz NOT NULL DEFAULT now())`;
+    await sql`CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text)`;
     // RA&A induction numbers: one per person (by email). 1–3 are reserved by name; others start at 4.
     await sql`CREATE SEQUENCE IF NOT EXISTS raa_no_seq START 4 MINVALUE 4`;
     await sql`CREATE TABLE IF NOT EXISTS raa_numbers (
