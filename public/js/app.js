@@ -5,7 +5,7 @@ import { UI } from "./i18n.js";
 const CARD_KEY = "raa-card";  // the person's own card, kept on their phone so "My card" still works after the page is closed (SOP-01: know your number)
 const loadCard = () => { try { return JSON.parse(localStorage.getItem(CARD_KEY) || "null"); } catch { return null; } };
 const saveCard = c => { try { c ? localStorage.setItem(CARD_KEY, JSON.stringify(c)) : localStorage.removeItem(CARD_KEY); } catch { } };
-const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: loadCard(), adminKey: null, videoMax: 0, videoWatched: 0, videoDoneAt: null, voiceAuto: true, refresh: null };
+const S = { lang: "en", ev: null, step: 0, worker: {}, answers: {}, quizDone: false, score: 0, order: null, last: loadCard(), adminKey: null, videoMax: 0, videoWatched: 0, videoDoneAt: null, voiceAuto: true, refresh: null, view: null };
 let events = [];
 let online = false;            // true when the Neon API answers
 const memRegister = [];        // offline test mode only
@@ -445,14 +445,46 @@ async function finishRefresher() {
   } catch (err) { btn.disabled = false; btn.textContent = t("refFinish"); msg(t("saveFail"), t("saveFailMsg")); }
 }
 
+// turns an induction record from the database back into the card the person got at the end of the induction
+function cardFrom(rec, info = {}) {
+  const e = events.find(x => x.id === rec.event_id);
+  const ai = e ? (e.areas || []).findIndex(a => a[0][0] === rec.work_area) : -1;
+  return { ...rec, eventId: rec.event_id, areaIdx: ai >= 0 ? String(ai) : "", refreshers: info.refreshers || 0, refreshedAt: info.last || null };
+}
+function findHTML(open) {
+  const L = S.last || {};
+  return `<details class="findc"${open ? " open" : ""}><summary><b>${t("findTitle")}</b></summary><p class="small muted">${t("findIntro")}</p>
+    ${online ? `<form class="form" id="ff"><div><label for="ff_em">${t("f_email")}</label><input id="ff_em" type="email" dir="ltr" autocomplete="email"></div>
+    <div><label for="ff_no">${t("f_raano")}</label><input id="ff_no" dir="ltr" inputmode="numeric" placeholder="7" autocomplete="off"></div>
+    <div><label for="ff_mob">${t("findMob")}</label><input id="ff_mob" type="tel" dir="ltr" autocomplete="tel"></div>
+    <div><button class="red">${t("findBtn")}</button></div></form><div id="fres"></div>` : `<p class="muted">${t("bOffline")}</p>`}</details>`;
+}
+function wireFind() {
+  const f = $("ff"); if (!f) return;
+  f.onsubmit = async v => {
+    v.preventDefault();
+    const email = $("ff_em").value.trim(), no = $("ff_no").value.trim(), mobile = $("ff_mob").value.trim();
+    if (!email || (!no && !mobile)) { $("fres").innerHTML = `<div class="rule">${t("findNeed")}</div>`; return; }
+    $("fres").innerHTML = `<p class="muted">…</p>`;
+    try {
+      const d = await api("/api/inductions", { method: "POST", body: JSON.stringify({ action: "find", email, no, mobile }) });
+      const use = rec => { S.view = null; S.last = { ...cardFrom(rec, d), email: rec.email }; saveCard(S.last); if (S.ev !== rec.event_id) selectEvent(rec.event_id, true); render(); scrollTo(0, 0); };
+      if (d.records.length === 1) return use(d.records[0]);
+      $("fres").innerHTML = `<p>${t("findPick")}</p>${d.records.map((r, i) => `<p><button class="ghost" data-pick="${i}">${tx((events.find(x => x.id === r.event_id) || {}).name || r.event_id)}</button></p>`).join("")}`;
+      app.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => use(d.records[+b.dataset.pick]));
+    } catch (err) { $("fres").innerHTML = `<div class="rule">${err.status === 404 || err.status === 400 ? t("findNone") : esc(err.message)}</div>`; }
+  };
+}
+
 function vCard() {
-  const r = S.last;
-  if (!r) { app.innerHTML = `<div class="card"><h2>${t("noCard")}</h2><p>${t("noCardMsg")}</p><button class="red" id="go">${t("start")}</button></div>`; $("go").onclick = () => location.hash = "induction"; return; }
+  const r = S.view || S.last, adminView = !!S.view;
+  if (!r) { app.innerHTML = `<div class="card" style="max-width:720px"><h2>${t("noCard")}</h2><p>${t("noCardMsg")}</p><button class="red" id="go">${t("start")}</button></div>
+    <div class="card" style="max-width:720px;margin-top:18px">${findHTML(true)}</div>`; $("go").onclick = () => location.hash = "induction"; wireFind(); return; }
   const e = events.find(x => x.id === r.eventId) || ev();
   const a = r.areaIdx !== "" && r.areaIdx != null ? e.areas[+r.areaIdx] : null;
   const key = e.contacts.slice(0, 5);
   const apRow = a ? `<tr><td>${t("primaryAP")}</td><td><b class="ltr">${apT(a[1])}</b></td></tr><tr><td>${t("altAP")}</td><td class="ltr">${apT(a[2])}</td></tr><tr><td>${t("aerial")}</td><td>${tx(a[3])}</td></tr>` : "";
-  app.innerHTML = `<h1 class="noprint">${t("doneTitle")}</h1><p class="noprint">${t("doneIntro")}</p>
+  app.innerHTML = `${adminView ? `<div class="card noprint" style="border-inline-start:6px solid var(--yel);margin-bottom:16px"><b>Admin reprint:</b> ${esc(r.name)} (No. ${esc(numOf(r.raa_no))}). Print or save it as PDF, then go back to Admin. This card is not saved on this phone. <p style="margin:10px 0 0"><button class="ghost" id="backAdm">← Back to Admin</button></p></div>` : ""}<h1 class="noprint">${adminView ? t("certificate") : t("doneTitle")}</h1>${adminView ? "" : `<p class="noprint">${t("doneIntro")}</p>`}
   <div class="grid2 cardgrid" style="align-items:start">
    <div class="cert">
     <div class="top"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><img class="clogo" src="/img/raa-logo-white.png" alt="RA&amp;A"><span>${t("certificate")}</span></div><span class="tag">${t("complete")}</span></div>
@@ -502,8 +534,10 @@ function vCard() {
   ${r.raa_no ? `<div class="card noprint" style="margin-top:18px"><h2>${t("bYourBuddies")}</h2><p class="small muted">${tx(COMPANY.buddy.find)}</p><div id="cardBud">${online ? "…" : `<p class="muted">${t("bOffline")}</p>`}</div></div>` : ""}
   ${(e.sheets || []).length ? `<div class="card noprint" style="margin-top:18px">${sheetsBlock(e, a).replace(/<details[\s\S]*<\/details>/, "")}<p style="margin-top:12px"><a class="btn ghost" href="#plans">${t("navPlans")} →</a></p></div>` : ""}
   <div class="nav2 noprint"><button class="ghost" id="pr">${t("print")}</button><button class="ghost" id="rfc">🔁 ${t("refTitle")}</button><button class="red" id="dn">${t("done")}</button></div>
-  <p class="small muted noprint" style="text-align:center">${t("cardKept")} <a href="#" id="rmCard">${t("cardRemove")}</a></p>`;
-  $("rmCard").onclick = v => { v.preventDefault(); saveCard(null); S.last = null; location.hash = "home"; };
+  ${adminView ? "" : `<p class="small muted noprint" style="text-align:center">${t("cardKept")} <a href="#" id="rmCard">${t("cardRemove")}</a></p>
+  <div class="card noprint" style="margin-top:18px">${findHTML(false)}</div>`}`;
+  if (adminView) { $("backAdm").onclick = () => location.hash = "admin"; $("rfc").style.display = "none"; $("dn").onclick = () => location.hash = "admin"; }
+  else { $("rmCard").onclick = v => { v.preventDefault(); saveCard(null); S.last = null; location.hash = "home"; }; wireFind(); }
   $("pr").onclick = () => { try { window.print(); } catch { } };
   $("rfc").onclick = () => location.hash = "refresher";
   if (online && r.raa_no && r.email) fetchBuddies(numOf(r.raa_no), r.email).then(d => {
@@ -511,7 +545,7 @@ function vCard() {
     const pb = $("pkBud"); const s = p => p ? `<b class="ltr">${esc(numOf(p.no))}</b> ${esc(p.name)}${p.mobile ? ` <span class="ltr">${esc(p.mobile)}</span>` : ""}` : "—";
     if (pb) pb.innerHTML = `<div><span>${t("bBefore")}:</span> ${s(d.before)}</div><div><span>${t("bAfter")}:</span> ${s(d.after)}</div>`;
   }).catch(() => { const b = $("cardBud"); if (b) b.innerHTML = ""; });
-  $("dn").onclick = () => location.hash = "home";
+  if (!adminView) $("dn").onclick = () => location.hash = "home";
 }
 
 /* ------------------------------------------------------------ work buddies */
@@ -573,7 +607,14 @@ async function vAdmin() {
     const q = ($("srch").value || "").toLowerCase();
     const f = rows.filter(r => [r.id, r.raa_no, r.name, r.email, r.department, r.hotel_name, r.hotel_room, r.work_area, r.employer].join(" ").toLowerCase().includes(q));
     $("cnt").textContent = `(${f.length})`;
-    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.raa_no || "")}</b></td><td><b>${esc(r.name)}</b></td><td>${esc(r.email || "")}</td><td>${esc(r.mobile || "")}</td><td>${esc(r.department || "")}</td><td>${esc(r.hotel_name || "")}</td><td>${esc(r.hotel_room || "")}</td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td class="small">${esc(r.id)}</td><td><button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="16" class="muted">No inductions yet for this event.</td></tr>`;
+    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.raa_no || "")}</b></td><td><b>${esc(r.name)}</b></td><td>${esc(r.email || "")}</td><td>${esc(r.mobile || "")}</td><td>${esc(r.department || "")}</td><td>${esc(r.hotel_name || "")}</td><td>${esc(r.hotel_room || "")}</td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td class="small">${esc(r.id)}</td><td style="white-space:nowrap"><button class="ghost" data-card="${esc(r.id)}">Card</button> <button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="16" class="muted">No inductions yet for this event.</td></tr>`;
+    app.querySelectorAll("[data-card]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const d = online ? await api("/api/inductions?id=" + encodeURIComponent(b.dataset.card)) : { record: memRegister.find(r => r.id === b.dataset.card) };
+        S.view = cardFrom(d.record, d); location.hash = "card";
+      } catch (err) { b.disabled = false; msg("Could not open the card", esc(err.message)); }
+    });
     app.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
       if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm delete"; b.classList.add("red"); return; }
       try { if (online) await api("/api/inductions?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE" }); else memRegister.splice(memRegister.findIndex(r => r.id === b.dataset.del), 1); load(); } catch (err) { msg("Delete failed", esc(err.message)); }
@@ -738,6 +779,7 @@ function render() {
   if (!events.length) return;  // still loading; boot() renders once events arrive
   document.querySelectorAll("audio").forEach(a => a.pause());
   const v = V[location.hash.slice(1)] ? location.hash.slice(1) : "home";
+  if (v !== "card") S.view = null;  // an admin reprint is only shown until Admin moves on
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   V[v]();
 }
@@ -755,6 +797,5 @@ addEventListener("beforeunload", v => { if (!online && memRegister.length) { v.p
   const nav = (navigator.language || "en").slice(0, 2);
   if (LANGS.some(l => l.code === nav)) S.lang = nav;
   S.ev = events[0].id;
-  if (location.hash === "#card" && !S.last) history.replaceState(null, "", "#home");
   chrome(); render();
 })();
