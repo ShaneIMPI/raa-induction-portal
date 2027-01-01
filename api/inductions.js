@@ -2,10 +2,32 @@
 // GET    /api/inductions?event=ID      -> register for an event, no signatures (admin)
 // GET    /api/inductions?id=RECORD     -> one record with signature (admin)
 // DELETE /api/inductions?id=RECORD     -> delete one record (admin)
+// POST   /api/inductions { action: "find", email, no | mobile } -> that person's own certificate and pocket card (public; the email
+//                                        must match the emergency check number or the contact number used at the induction)
 import { VIDEO } from "../public/js/content.js";
 import { sql, ensureSchema, isAdmin, send, fail, clean, allocateNumber, raaNo } from "./_lib.js";
 
 const LANGS = new Set(["en", "ar", "hi"]);
+
+const digits = v => String(v ?? "").replace(/\D/g, "");
+const numOfNo = v => parseInt(digits(v), 10) || 0;
+async function refInfo(num) {
+  if (!num) return { refreshers: 0, last: null };
+  const [r] = await sql`SELECT count(*)::int AS n, max(created_at) AS last FROM refreshers WHERE num = ${num}`;
+  return { refreshers: r.n, last: r.last };
+}
+// Find my card: email plus the emergency check number, or email plus the contact number. Returns the latest induction per event.
+async function findCard(b, res) {
+  const email = clean(b.email, 160).toLowerCase(), num = numOfNo(b.no), mob = digits(b.mobile).slice(-9);
+  if (!email || (!num && mob.length < 7)) return send(res, 400, { error: "no_match" });
+  const rows = await sql`SELECT id, raa_no, event_id, name, first_name, surname, email, employer, role, department, workstream, work_area,
+      hotel_name, hotel_room, mobile, supervisor, accred, score, signature, created_at, video_completed_at
+    FROM inductions WHERE lower(email) = ${email} ORDER BY created_at DESC`;
+  const mine = rows.filter(r => num ? numOfNo(r.raa_no) === num : digits(r.mobile).slice(-9) === mob);
+  if (!mine.length) return send(res, 404, { error: "no_match" });
+  const seen = new Set(), records = mine.filter(r => !seen.has(r.event_id) && seen.add(r.event_id));
+  return send(res, 200, { records, ...(await refInfo(numOfNo(records[0].raa_no))) });
+}
 
 export default async function handler(req, res) {
   try {
@@ -13,6 +35,7 @@ export default async function handler(req, res) {
 
     if (req.method === "POST") {
       const b = req.body || {};
+      if (b.action === "find") return findCard(b, res);
       const rec = {
         event_id: clean(b.event_id, 80), first_name: clean(b.first_name, 60).replace(/\s+/g, " "), surname: clean(b.surname, 60).replace(/\s+/g, " "),
         email: clean(b.email, 160).toLowerCase(), department: clean(b.department), hotel_name: clean(b.hotel_name, 120), hotel_room: clean(b.hotel_room, 40), employer: clean(b.employer), role: clean(b.role),
@@ -51,7 +74,8 @@ export default async function handler(req, res) {
     if (req.method === "GET") {
       if (req.query.id) {
         const [row] = await sql`SELECT * FROM inductions WHERE id = ${String(req.query.id)}`;
-        return row ? send(res, 200, { record: row }) : send(res, 404, { error: "Not found" });
+        if (!row) return send(res, 404, { error: "Not found" });
+        return send(res, 200, { record: row, ...(await refInfo(numOfNo(row.raa_no))) });
       }
       const limit = Math.min(5000, parseInt(req.query.limit, 10) || 5000);
       const rows = await sql`SELECT id, video_watched_seconds, event_id, raa_no, name, first_name, surname, email, department, hotel_name, hotel_room, employer, role, workstream, work_area, language, supervisor, mobile, accred, score, created_at, video_completed_at
