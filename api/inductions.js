@@ -2,6 +2,9 @@
 // GET    /api/inductions?event=ID      -> register for an event, no signatures (admin)
 // GET    /api/inductions?id=RECORD     -> one record with signature (admin)
 // DELETE /api/inductions?id=RECORD     -> delete one record (admin)
+// PATCH  /api/inductions { id, changes, reason } -> correct a person's details (admin). Hotel, contact and job details change on
+//                                        all of that person's records (both events); workstream and work area only on this record.
+// GET    /api/inductions?edits=1        -> the change log (admin)
 // POST   /api/inductions { action: "find", email, no | mobile } -> that person's own certificate and pocket card (public; the email
 //                                        must match the emergency check number or the contact number used at the induction)
 import { VIDEO } from "../public/js/content.js";
@@ -27,6 +30,40 @@ async function findCard(b, res) {
   if (!mine.length) return send(res, 404, { error: "no_match" });
   const seen = new Set(), records = mine.filter(r => !seen.has(r.event_id) && seen.add(r.event_id));
   return send(res, 200, { records, ...(await refInfo(numOfNo(records[0].raa_no))) });
+}
+
+const PERSON_FIELDS = { mobile: 40, hotel_name: 120, hotel_room: 40, employer: 120, department: 120, role: 120, supervisor: 120 };
+const RECORD_FIELDS = { workstream: 120, work_area: 160 };
+const SET = {
+  mobile: (v, id) => sql`UPDATE inductions SET mobile = ${v} WHERE id = ${id}`,
+  hotel_name: (v, id) => sql`UPDATE inductions SET hotel_name = ${v} WHERE id = ${id}`,
+  hotel_room: (v, id) => sql`UPDATE inductions SET hotel_room = ${v} WHERE id = ${id}`,
+  employer: (v, id) => sql`UPDATE inductions SET employer = ${v} WHERE id = ${id}`,
+  department: (v, id) => sql`UPDATE inductions SET department = ${v} WHERE id = ${id}`,
+  role: (v, id) => sql`UPDATE inductions SET role = ${v} WHERE id = ${id}`,
+  supervisor: (v, id) => sql`UPDATE inductions SET supervisor = ${v} WHERE id = ${id}`,
+  workstream: (v, id) => sql`UPDATE inductions SET workstream = ${v} WHERE id = ${id}`,
+  work_area: (v, id) => sql`UPDATE inductions SET work_area = ${v} WHERE id = ${id}`,
+};
+async function editRecord(b, res) {
+  const id = clean(b.id, 80), ch = b.changes || {}, reason = clean(b.reason, 200);
+  const [rec] = await sql`SELECT * FROM inductions WHERE id = ${id}`;
+  if (!rec) return send(res, 404, { error: "Record not found" });
+  const done = [];
+  for (const [f, max] of Object.entries({ ...PERSON_FIELDS, ...RECORD_FIELDS })) {
+    if (!(f in ch)) continue;
+    const v = clean(ch[f], max), old = rec[f] ?? "";
+    if (v === old) continue;
+    if (f === "mobile" && v.replace(/\D/g, "").length < 7) return send(res, 400, { error: "Contact number looks too short" });
+    const person = f in PERSON_FIELDS && rec.email;
+    const rows = person ? await sql`SELECT id FROM inductions WHERE lower(email) = lower(${rec.email})` : [{ id }];
+    for (const r of rows) await SET[f](v, r.id);
+    await sql`INSERT INTO induction_edits (induction_id, raa_no, name, field, old_value, new_value, reason)
+              VALUES (${id}, ${rec.raa_no}, ${rec.name}, ${f}, ${old}, ${v}, ${reason})`;
+    done.push(f);
+  }
+  const [row] = await sql`SELECT * FROM inductions WHERE id = ${id}`;
+  return send(res, 200, { record: row, changed: done });
 }
 
 export default async function handler(req, res) {
@@ -71,6 +108,10 @@ export default async function handler(req, res) {
 
     if (!isAdmin(req)) return send(res, 401, { error: "Admin key required" });
 
+    if (req.method === "GET" && req.query.edits) {
+      const list = await sql`SELECT * FROM induction_edits ORDER BY created_at DESC LIMIT 500`;
+      return send(res, 200, { edits: list });
+    }
     if (req.method === "GET") {
       if (req.query.id) {
         const [row] = await sql`SELECT * FROM inductions WHERE id = ${String(req.query.id)}`;
@@ -83,6 +124,7 @@ export default async function handler(req, res) {
       return send(res, 200, { records: rows });
     }
 
+    if (req.method === "PATCH") return editRecord(req.body || {}, res);
     if (req.method === "DELETE") {
       await sql`DELETE FROM inductions WHERE id = ${String(req.query.id || "")}`;
       return send(res, 200, { ok: true });

@@ -72,6 +72,10 @@ export function ensureSchema() {
     await sql`ALTER TABLE raa_numbers ADD COLUMN IF NOT EXISTS off_project boolean NOT NULL DEFAULT false`;
     // Numbers used to be shown as RAA-007; they are now plain numbers (7).
     await sql`UPDATE inductions SET raa_no = ltrim(substring(raa_no from 5), '0') WHERE raa_no LIKE 'RAA-%'`;
+    // Admin corrections to a person's details (hotel room, contact number…), kept as a change log.
+    await sql`CREATE TABLE IF NOT EXISTS induction_edits (
+      id serial PRIMARY KEY, induction_id text, raa_no text, name text, field text, old_value text, new_value text, reason text,
+      created_at timestamptz NOT NULL DEFAULT now())`;
     await sql`CREATE INDEX IF NOT EXISTS inductions_event_idx ON inductions (event_id, created_at DESC)`;
     const [{ n }] = await sql`SELECT count(*)::int AS n FROM events`;
     if (n === 0) await seedEvents();
