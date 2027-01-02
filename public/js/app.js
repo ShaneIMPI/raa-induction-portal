@@ -588,6 +588,7 @@ async function vAdmin() {
   app.innerHTML = `<div dir="ltr"><h1>Admin — ${esc(tr(e.name))}</h1><p class="muted">${online ? "Connected to the Neon database." : "Offline test mode — records live in this page only."}</p>
     <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Induction register <span class="muted" id="cnt"></span></h2>
      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="srch" placeholder="Search name, number, email, room" style="width:220px"><button class="ghost" id="csv">Download CSV</button><button class="ghost" id="cpy">Copy CSV</button><button class="ghost" id="rf">Refresh</button></div></div>
+     <div id="editBox"></div>${online ? `<p class="small muted" style="margin:10px 0 0">Need to correct someone's details (hotel room, contact number, supervisor…)? Use <b>Edit</b> on their row. Only Admin can do this, and every change is logged. <a href="#" id="edLog">Show change log</a></p><div id="edLogBox"></div>` : ""}
      <div class="scroll" style="margin-top:12px"><table class="stack" id="regT"><thead><tr><th>No.</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Hotel</th><th>Room</th><th>Employer</th><th>Role</th><th>Workstream</th><th>Area</th><th>Lang</th><th>Date / time</th><th>Score</th><th>Record ID</th><th></th></tr></thead><tbody><tr><td colspan="16">Loading…</td></tr></tbody></table></div></div>
     ${online ? `<div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0">Staff register: emergency check numbers and buddies <span class="muted" id="bcnt"></span></h2>
        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="bev" style="width:auto"><option value="">All events</option>${events.map(x => `<option value="${esc(x.id)}">${esc(tr(x.name))}</option>`).join("")}</select><input id="bsrch" placeholder="Search" style="width:160px"></div></div>
@@ -607,7 +608,7 @@ async function vAdmin() {
     const q = ($("srch").value || "").toLowerCase();
     const f = rows.filter(r => [r.id, r.raa_no, r.name, r.email, r.department, r.hotel_name, r.hotel_room, r.work_area, r.employer].join(" ").toLowerCase().includes(q));
     $("cnt").textContent = `(${f.length})`;
-    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.raa_no || "")}</b></td><td><b>${esc(r.name)}</b></td><td>${esc(r.email || "")}</td><td>${esc(r.mobile || "")}</td><td>${esc(r.department || "")}</td><td>${esc(r.hotel_name || "")}</td><td>${esc(r.hotel_room || "")}</td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td class="small">${esc(r.id)}</td><td style="white-space:nowrap"><button class="ghost" data-card="${esc(r.id)}">Card</button> <button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="16" class="muted">No inductions yet for this event.</td></tr>`;
+    $("regT").tBodies[0].innerHTML = f.length ? f.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.raa_no || "")}</b></td><td><b>${esc(r.name)}</b></td><td>${esc(r.email || "")}</td><td>${esc(r.mobile || "")}</td><td>${esc(r.department || "")}</td><td>${esc(r.hotel_name || "")}</td><td>${esc(r.hotel_room || "")}</td><td>${esc(r.employer)}</td><td>${esc(r.role)}</td><td>${esc(r.workstream)}</td><td>${esc(r.work_area)}</td><td>${esc(r.language)}</td><td>${esc(new Date(r.created_at).toLocaleString())}</td><td>${esc(r.score)}%</td><td class="small">${esc(r.id)}</td><td style="white-space:nowrap"><button class="ghost" data-card="${esc(r.id)}">Card</button> ${online ? `<button class="ghost" data-edit="${esc(r.id)}">Edit</button> ` : ""}<button class="ghost" data-del="${esc(r.id)}">Delete</button></td></tr>`).join("") : `<tr><td colspan="16" class="muted">No inductions yet for this event.</td></tr>`;
     app.querySelectorAll("[data-card]").forEach(b => b.onclick = async () => {
       b.disabled = true;
       try {
@@ -615,10 +616,49 @@ async function vAdmin() {
         S.view = cardFrom(d.record, d); location.hash = "card";
       } catch (err) { b.disabled = false; msg("Could not open the card", esc(err.message)); }
     });
+    app.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEdit(rows.find(r => r.id === b.dataset.edit)));
     app.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
       if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm delete"; b.classList.add("red"); return; }
       try { if (online) await api("/api/inductions?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE" }); else memRegister.splice(memRegister.findIndex(r => r.id === b.dataset.del), 1); load(); } catch (err) { msg("Delete failed", esc(err.message)); }
     });
+  };
+  // Admin correction of a person's details. Hotel, contact and job details change on all their records; workstream and area on this one.
+  const openEdit = r => {
+    if (!r) return;
+    const F = [["mobile", "Contact number", "tel"], ["hotel_name", "Hotel name"], ["hotel_room", "Hotel room number"], ["employer", "Employer"], ["department", "Department"], ["role", "Job title / role"], ["supervisor", "Supervisor"]];
+    const opt = (list, cur) => { const names = list.map(x => tr(x[0] || x)); return (names.includes(cur) ? "" : `<option selected>${esc(cur || "")}</option>`) + names.map(n => `<option${n === cur ? " selected" : ""}>${esc(n)}</option>`).join(""); };
+    $("editBox").innerHTML = `<div class="card" style="margin-top:14px;border-inline-start:6px solid var(--yel)"><h3 style="margin-top:0">Edit details: No. ${esc(r.raa_no || "")} · ${esc(r.name)}</h3>
+      <p class="small muted">${esc(r.email || "")} · ${esc(r.id)}. Contact, hotel and job details are updated on all of this person's inductions (both events), and show on the staff register, roll call sheet, buddy lists and their card. Name, email and number can't be changed here.</p>
+      <form class="form" id="edF" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">
+        ${F.map(([k, l, ty]) => `<div><label for="ed_${k}">${l}</label><input id="ed_${k}" ${ty ? `type="${ty}" dir="ltr"` : ""} value="${esc(r[k] || "")}"></div>`).join("")}
+        <div><label for="ed_workstream">Workstream (this event)</label><select id="ed_workstream">${opt(e.workstreams || [], r.workstream)}</select></div>
+        <div><label for="ed_work_area">Work area (this event)</label><select id="ed_work_area">${opt(e.areas || [], r.work_area)}</select></div>
+        <div style="grid-column:1/-1"><label for="ed_reason">Reason for the change (required, kept in the log)</label><input id="ed_reason" placeholder="e.g. Moved to room 501, asked by the person on WhatsApp"></div>
+        <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="red">Save changes</button><button type="button" class="ghost" id="edX">Cancel</button></div>
+      </form><div id="edMsg"></div></div>`;
+    $("editBox").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("edX").onclick = () => $("editBox").innerHTML = "";
+    $("edF").onsubmit = async v => {
+      v.preventDefault();
+      const reason = $("ed_reason").value.trim();
+      if (!reason) { $("edMsg").innerHTML = `<div class="rule">Please give a reason for the change.</div>`; $("ed_reason").focus(); return; }
+      const changes = {};
+      [...F.map(x => x[0]), "workstream", "work_area"].forEach(k => { const val = $("ed_" + k).value.trim(); if (val !== (r[k] || "")) changes[k] = val; });
+      if (!Object.keys(changes).length) { $("edMsg").innerHTML = `<div class="rule">Nothing has changed.</div>`; return; }
+      try {
+        const d = await api("/api/inductions", { method: "PATCH", body: JSON.stringify({ id: r.id, changes, reason }) });
+        $("editBox").innerHTML = `<div class="card" style="margin-top:14px;border-inline-start:6px solid #2e7d32"><b>Saved.</b> ${esc(r.name)}: ${d.changed.map(f => esc(f.replace("_", " "))).join(", ") || "no changes"}. The staff register, roll call sheet and their card now show the new details. If they keep their card on their phone, ask them to open My card → Find my card to refresh it.</div>`;
+        load(); if (typeof loadBud === "function") loadBud();
+      } catch (err) { $("edMsg").innerHTML = `<div class="rule">${esc(err.message)}</div>`; }
+    };
+  };
+  if ($("edLog")) $("edLog").onclick = async v => {
+    v.preventDefault();
+    const box = $("edLogBox"); if (box.innerHTML) { box.innerHTML = ""; return; }
+    try {
+      const d = await api("/api/inductions?edits=1");
+      box.innerHTML = d.edits.length ? `<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>No.</th><th>Name</th><th>Field</th><th>Was</th><th>Now</th><th>Reason</th></tr></thead><tbody>${d.edits.map(x => `<tr><td>${esc(new Date(x.created_at).toLocaleString())}</td><td>${esc(x.raa_no || "")}</td><td>${esc(x.name || "")}</td><td>${esc(x.field)}</td><td>${esc(x.old_value || "")}</td><td><b>${esc(x.new_value || "")}</b></td><td>${esc(x.reason || "")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No changes yet.</p>`;
+    } catch (err) { box.innerHTML = `<div class="rule">${esc(err.message)}</div>`; }
   };
   const load = async () => {
     try { rows = online ? (await api("/api/inductions?event=" + encodeURIComponent(e.id))).records : memRegister.filter(r => r.event_id === e.id); }
